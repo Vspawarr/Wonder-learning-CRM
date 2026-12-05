@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 5 Dec 2026
 
-- `pending` **Automatic WhatsApp payment reminders.** The CRM sends each school's payment reminder by itself (3 days
+- `a59aa20` **Automatic WhatsApp payment reminders.** The CRM sends each school's payment reminder by itself (3 days
   before due, on the due date, then weekly) from the company's WhatsApp Business number; Settings → WhatsApp reminders
   (status, test, log with PDF / Excel); pause per school; off until the WhatsApp API is connected. Also: the code
   check (lint) no longer reads the PDF reader's library file. (R63)
