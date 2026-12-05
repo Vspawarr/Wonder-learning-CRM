@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 5 Dec 2026
 
-- `pending` **School portal (phase A of school / parent logins).** Schools sign in at /portal (web and app) with a login
+- `accc1b3` **School portal (phase A of school / parent logins).** Schools sign in at /portal (web and app) with a login
   created on their client page → School portal (choose sections, reset, switch off): their orders step by step,
   invoices, receipts, amount due, documents, marketing material and design tools, support requests answered from the
   CRM. School logins never reach the CRM. (R64)
