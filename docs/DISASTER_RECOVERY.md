@@ -8,7 +8,7 @@ would able to make it faster again."_ Keep this page current whenever hosting, s
 | Part | Where | What is lost if it goes | How it comes back |
 |---|---|---|---|
 | **Code** (website, Android app, documents, these notes) | GitHub: `github.com/Vspawarr/Wonder-learning-CRM`, branch `claude/kind-pasteur-jpzqm5` | Nothing, if a copy exists (habit 2 below) | Push the copy to a new GitHub repository (§4C) |
-| **Website** (running the code) | Vercel project (region Singapore `sin1`, settings in `vercel.json`) | Only the address and the settings (§2) | Import the code again (§4A), about 15 minutes |
+| **Website** (running the code) | Vercel project (region Singapore `sin1`; settings and the daily reminder run in `vercel.json`) | Only the address and the settings (§2) | Import the code again (§4A), about 15 minutes |
 | **Data** (leads, clients, quotations, orders, invoices, payments, stock, users, uploaded files) | Neon Postgres (Singapore, Postgres 16) | **Everything since the last backup** | New Neon database + restore the latest backup (§4B) |
 | **Secrets** (database address, app secret, first passwords, email password) | Only in Vercel → Settings → Environment Variables (never in code or chat) | Logins to Vercel / Neon, shared links | Kept in the owner's private note (habit 3) |
 | **Android app** | Code in `android/`; signing key `android/release.keystore` (in the code); the built app `public/downloads/wonder-crm.apk` | Nothing (it is in the code) | Rebuild only if the address changes (`android/README.md`) |
@@ -24,6 +24,7 @@ Everything about the data (every table, every uploaded file) is in **one backup 
 | `AUTH_SECRET` | The app's secret: logins and the private links sent to schools (quotations, POs, invoices, marketing files) | A new one works, but **links already sent to schools stop working** and everyone signs in again. Keep the same value if at all possible |
 | `SEED_PASSWORD_GAUTAMI`, `_VIREN`, `_ROHAN`, `_VINAY`, `_HARSHAL` | First passwords, used only when a brand-new database is set up | Any new values; after a restore the users' own passwords come back from the backup |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` (optional) | Email sending | Make a new Gmail App Password (DEPLOY.md "Optional") |
+| `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (+ `WHATSAPP_TEMPLATE`, `WHATSAPP_TEMPLATE_LANG` if not default), `CRON_SECRET` | Automatic WhatsApp payment reminders (R63) and their daily run | New token from Meta (docs/WHATSAPP_SETUP.md step 5); any new `CRON_SECRET` |
 
 ## 3. Habits that keep it safe
 

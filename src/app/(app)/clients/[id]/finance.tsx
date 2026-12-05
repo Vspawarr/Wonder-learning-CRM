@@ -23,6 +23,7 @@ import {
   logReceiptShared,
   invoiceDefaults,
   logInvoiceWhatsApp,
+  setClientAutoReminders,
   markDelivered,
   orderableQuotations,
   recordPayment,
@@ -1211,6 +1212,29 @@ export function InvoiceButtons({
   );
 }
 
+/** R63: is this school getting automatic WhatsApp payment reminders; pause / turn on (finance roles). */
+function AutoReminders({ client }: { client: ClientDetail }) {
+  const { features, canFinance } = useApp();
+  const { pending, run } = useAction();
+  if (!features.autoReminders) return null;
+  const last = client.paymentReminders[0];
+  const when = last ? new Date(last.updatedAt).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric" }) : null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-line px-3 py-2 text-[13px]">
+      <Icon name="chat" size={16} />
+      <span className="min-w-0 flex-1">
+        Automatic WhatsApp reminders: <b>{client.autoReminders ? "On" : "Paused"}</b>
+        {last ? <span className="muted"> · last {last.status === "SENT" ? "sent" : "not sent"} {when}</span> : null}
+      </span>
+      {canFinance ? (
+        <button className="btn sm" disabled={pending} onClick={() => run(() => setClientAutoReminders(client.id, !client.autoReminders), { success: client.autoReminders ? "Automatic reminders paused for this school." : "Automatic reminders on for this school." })}>
+          {client.autoReminders ? "Pause" : "Turn on"}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function InvoicesPanel({
   client,
   emailReady,
@@ -1228,6 +1252,7 @@ export function InvoicesPanel({
     );
   return (
     <div className="flex flex-col gap-2">
+      <AutoReminders client={client} />
       {[...client.invoices].reverse().map((r) => (
         <div key={r.id} className="rounded-lg border border-line px-3 py-2">
           <div className="flex flex-wrap items-center gap-2">

@@ -18,11 +18,16 @@ export const FEATURES = {
   transfers: { label: "Lead / client transfer with approval", hint: "Anyone can ask to move a lead or client to another salesperson; the Sales Head or Admin approves before it moves." },
   inventory: { label: "Inventory & production", hint: "Stock of every kit item and finished kit, production orders from received POs, stock going out on dispatch and coming back on returns." },
   marketing: { label: "Marketing material", hint: "A library of presentations, videos, animations, HTML files and PDFs to show and send to schools (big files as Google Drive links)." },
+  autoReminders: {
+    label: "Automatic WhatsApp payment reminders",
+    hint: "Sends each school's payment reminder on WhatsApp by itself: 3 days before the due date, on the due date, then every 7 days while unpaid. Needs the company's WhatsApp Business API (Settings → WhatsApp reminders).",
+    defaultOff: true,
+  },
   guide: { label: "How it works guide", hint: "A \"How it works\" page in the menu for everyone: the whole workflow and every button, step by step." },
 } as const;
 
 export type FeatureKey = keyof typeof FEATURES;
 export type Features = Record<FeatureKey, boolean>;
 
-/** New features start switched on. */
-export const DEFAULT_FEATURES: Features = Object.fromEntries(Object.keys(FEATURES).map((k) => [k, true])) as Features;
+/** New features start switched on, except those marked defaultOff (e.g. ones that need an outside account first). */
+export const DEFAULT_FEATURES: Features = Object.fromEntries(Object.entries(FEATURES).map(([k, v]) => [k, !("defaultOff" in v && v.defaultOff)])) as Features;

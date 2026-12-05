@@ -5,6 +5,13 @@ wonder-learning-crm.vercel.app automatically). Newest first. **Add an entry with
 commit id, what changed in plain words, and the requirement it answers (R… in `REQUIREMENTS.md`).
 `git log --oneline` shows the full list.
 
+## 5 Dec 2026
+
+- `pending` **Automatic WhatsApp payment reminders.** The CRM sends each school's payment reminder by itself (3 days
+  before due, on the due date, then weekly) from the company's WhatsApp Business number; Settings → WhatsApp reminders
+  (status, test, log with PDF / Excel); pause per school; off until the WhatsApp API is connected. Also: the code
+  check (lint) no longer reads the PDF reader's library file. (R63)
+
 ## 26 Nov 2026
 
 - `73a8ce9` **View PDF on phones, sturdier.** The website redirects a phone opening a CRM PDF / file to the viewer

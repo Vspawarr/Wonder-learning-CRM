@@ -22,6 +22,7 @@ import * as po from "@/server/finance/po";
 import * as dispatch from "@/server/finance/dispatch";
 import * as material from "@/server/finance/material";
 import * as marketing from "@/server/marketing";
+import * as reminders from "@/server/finance/reminders";
 import * as inventory from "@/server/inventory";
 import * as files from "@/server/files";
 import * as contacts from "@/server/contacts";
@@ -347,6 +348,9 @@ export async function markAlerts(keys: string[], read: boolean) {
 export const addMarketingLink = async (data: unknown) => run((u) => marketing.addMarketingLink(u, data));
 export const updateMarketing = async (id: string, data: unknown) => run((u) => marketing.updateMarketing(u, id, data));
 export const deleteMarketing = async (id: string) => run((u) => marketing.deleteMarketing(u, id));
+export const setClientAutoReminders = async (clientId: string, on: boolean) => run((u) => reminders.setClientAutoReminders(u, clientId, on));
+export const sendTestReminder = async (mobile: string) =>
+  run(async (u) => reminders.sendTestReminder(u, mobile, `${(await headers()).get("x-forwarded-proto") ?? "https"}://${(await headers()).get("host")}`));
 export const designSchoolLogo = async (key: string) => marketing.designSchoolLogo(await requireUser(), key);
 
 // R54: inventory and production.

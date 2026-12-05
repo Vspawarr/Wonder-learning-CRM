@@ -151,6 +151,15 @@ client shows a warning (the user may still save). The Excel upload skips same sc
   uploaded files; not exports, templates, backup) as a page is redirected to `/view` (unless `download=1`).
 - **New version reload** (R62, `src/components/version-watch.tsx`, `/api/version`): when a newer version is live,
   the CRM reloads itself once: on coming back to the screen with no pop-up open, or on the next page change.
+- **Automatic WhatsApp payment reminders** (R63, `src/server/finance/reminders.ts`): daily (Vercel Cron, ~10:00 IST,
+  `CRON_SECRET`) for invoices with something still payable (balance − cheques waiting to clear − payments awaiting
+  approval) whose school isn't paused. Schedule: due − 3 days (if not before the invoice date), the due date, due + 7,
+  + 14…; the reminder for the latest schedule date ≤ today is sent unless already sent for that invoice and date (so a
+  missed day catches up once). One message per school with all its payable invoices (Meta template
+  `payment_reminder`, 6 values) to the payments contact's mobile, else the school's; no valid mobile = logged as not
+  sent. Failed sends retried on later runs up to 3 times. Each run writes `PaymentReminder` rows and a WhatsApp
+  activity on the client (by the client's owner). Off by default (Settings → Features); needs `WHATSAPP_TOKEN` and
+  `WHATSAPP_PHONE_NUMBER_ID`. Pause / Turn on per school and the log: Admin / Director / Sales Head.
 - **Backup** (R61, Settings → Backup, Admin / Director only): one gzipped file with every database table (all
   records, users with scrambled passwords, settings, every uploaded file). Restore only into a new / emptied database
   (`scripts/restore-backup.ts`, `--wipe`), never merged into live data. Steps: `docs/DISASTER_RECOVERY.md`.

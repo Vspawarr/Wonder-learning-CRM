@@ -1,5 +1,6 @@
 // Every exportable report, built with the same filters and access rules as its screen.
 import { TRACK_FILTERS, TRACK_STAGE_LABEL, orderTracker } from "../tracker";
+import { reminderLog } from "../finance/reminders";
 import * as inventory from "./inventory";
 import { CLIENT_STATUS_LABEL, EXPENSE_PAID_BY_SHORT, LEAD_STATUS_LABEL, STAGE_LABEL, TEMPERATURE_LABEL, clientCode, leadCode, oppCode } from "@/lib/constants";
 import { daysFrom, fmtDateTimeIST, istDate, todayIST } from "@/lib/dates";
@@ -798,7 +799,42 @@ async function tracker(user: SessionUser, p: Params): Promise<Report> {
   };
 }
 
+/** R63: automatic WhatsApp payment reminders (Settings → WhatsApp reminders). */
+async function reminders(user: SessionUser): Promise<Report> {
+  const rows = await reminderLog(user, 1000);
+  const at = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  return {
+    title: "WhatsApp payment reminders",
+    subtitle: "Latest first",
+    landscape: true,
+    sections: [
+      {
+        columns: [
+          { key: "at", header: "Sent / tried" },
+          { key: "for", header: "Reminder for" },
+          { key: "school", header: "School", width: 1.6 },
+          { key: "invoice", header: "Invoice" },
+          { key: "to", header: "WhatsApp to" },
+          { key: "status", header: "Status" },
+          { key: "error", header: "Problem", width: 2 },
+        ],
+        rows: rows.map((r) => ({
+          at: at(r.at),
+          for: dmy(r.scheduledFor),
+          school: r.school,
+          invoice: r.invoice,
+          to: r.to,
+          status: r.status === "SENT" ? "Sent" : `Not sent (${r.attempts} tr${r.attempts === 1 ? "y" : "ies"})`,
+          error: r.error ?? "",
+        })),
+        empty: "No reminders yet.",
+      },
+    ],
+  };
+}
+
 export const REPORTS = {
+  reminders,
   approvals,
   transfers,
   finance: company.finance,

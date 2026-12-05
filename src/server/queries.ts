@@ -646,6 +646,8 @@ export async function clientDetail(user: SessionUser, id: string) {
     where: { id, ...clientScope(user) },
     include: {
       owner: { select: { id: true, name: true } },
+      // R63: the latest automatic WhatsApp payment reminder, shown on the Invoices panel.
+      paymentReminders: { orderBy: { updatedAt: "desc" }, take: 1, select: { status: true, updatedAt: true, error: true } },
       opportunity: {
         select: {
           id: true,
@@ -754,6 +756,8 @@ export async function clientDetail(user: SessionUser, id: string) {
     status: c.status,
     since: c.createdAt.toISOString(),
     onboardingCompletedAt: c.onboardingCompletedAt?.toISOString() ?? null,
+    autoReminders: c.autoReminders,
+    paymentReminders: c.paymentReminders.map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() })),
     owner: c.owner,
     opportunity: c.opportunity,
     openTasks: c.tasks.map((t) => ({

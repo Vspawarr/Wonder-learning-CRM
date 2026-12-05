@@ -420,6 +420,17 @@ Menu → **Operations → Inventory & production** (R54). The production team's 
   damaged, whole kit or one item); **Send replacement** → "What leaves the store" (whole kit or one item).
 - PDF / Excel on each tab. Start with **opening stock** for each item and kit.
 
+## 9f. Automatic WhatsApp payment reminders
+
+Once switched on (Settings → Features), the CRM sends each school a WhatsApp payment reminder by itself: **3 days before
+the due date**, **on the due date**, then **every week** while unpaid; one message with all the school's unpaid
+invoices and a link to the invoice. Nothing to press. The school's timeline shows each one.
+- **Pause** a school (dispute, promise to pay): Client → Invoices & payments → "Automatic WhatsApp reminders" → **Pause**
+  (Turn on later).
+- **Settings → WhatsApp reminders** (Admin / Sales Head): whether it is working, **Send test**, and the list of
+  reminders sent (PDF / Excel).
+- The manual **Send reminder** button on each invoice still works for an extra reminder.
+
 ## 9e. Previewing PDFs on a phone
 
 On a phone or in the Android app, **Preview** (quotation, sales order, invoice, receipt, challan, PO…) opens the

@@ -107,6 +107,15 @@ Replies go to the person who prepared the quotation.
 
 ---
 
+## Optional: automatic WhatsApp payment reminders
+
+The CRM can send payment reminders on WhatsApp by itself (3 days before the due date, on the due date, then weekly).
+It needs the company's WhatsApp Business API account and three settings in Vercel (`WHATSAPP_TOKEN`,
+`WHATSAPP_PHONE_NUMBER_ID`, `CRON_SECRET`). All steps: `docs/WHATSAPP_SETUP.md` (also in the CRM: Settings → Project
+documents → WhatsApp setup). The daily run is listed in `vercel.json` and appears in Vercel → Settings → Cron Jobs.
+
+---
+
 ## Good to know
 
 - **Updates go live automatically.** Every time new code is pushed to GitHub, Vercel rebuilds the site

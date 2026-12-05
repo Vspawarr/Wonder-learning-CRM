@@ -794,3 +794,19 @@ When click preview it should directly show preview."
 |---|---|---|
 | **Preview opens on screen on phones and in the Android app** | ✅ | Phones and the app can't show a PDF inside a page, so they downloaded it. Now every Preview / View link to a CRM PDF or uploaded file (quotation, sales order PO, proforma, invoice, receipt, credit note, challan, PO template, checklist, bills, client documents) opens the CRM's own viewer: all pages, zoom + / −, Download, Back. Pictures are shown too. Computers keep the browser's own PDF viewer. No app reinstall needed |
 | **"Same issue again when click view pdf"** (26 Nov) | ✅ | Two more safeguards: (1) the website itself sends a phone that opens a CRM PDF / file address to the viewer, even if the phone still has the old screens loaded; (2) the CRM notices when a newer version is live and reloads itself (on coming back to the screen with no pop-up open, or on the next page change; once per version). If the app still downloads once: close it fully and open it again |
+
+## R63. Automatic WhatsApp payment reminders to clients (5 Dec)
+
+"Now client wants whatsapp payment reminder to client."
+
+Owner's choices: **fully automatic** (the CRM sends by itself through the WhatsApp Business API), schedule **3 days
+before the due date, on the due date, then weekly** while unpaid. (Before this: a manual "Send reminder" button per
+invoice that opens WhatsApp; it stays.)
+
+| Change | Status | Notes |
+|---|---|---|
+| **Automatic reminders** (daily ~10:00 AM, Vercel Cron) | ✅ | 3 days before due, on due date, every 7 days overdue; one message per school with all its unpaid invoices (total, invoice numbers, how late, PDF link, contact); to the payments contact or the school's mobile; cheques waiting to clear / payments awaiting approval not counted; never sent twice; failed ones retried next day (3 tries); logged in the school's activity |
+| **Settings → WhatsApp reminders** (Admin / Director / Sales Head) | ✅ | Connected / daily run / switched on checklist; schedule; Send a test message; Reminders sent (PDF / Excel); setup steps with the template text for Meta |
+| **Pause per school** | ✅ | Client → Invoices & payments → "Automatic WhatsApp reminders: Pause / Turn on" |
+| **Switch** | ✅ | Settings → Features → "Automatic WhatsApp payment reminders", **off** until WhatsApp is connected |
+| **WhatsApp Business API account** | ⏳ | Client: Meta Business account, WhatsApp number, approved "payment_reminder" template, token → Vercel (docs/WHATSAPP_SETUP.md) |

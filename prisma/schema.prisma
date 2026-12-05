@@ -449,6 +449,9 @@ model Client {
   status                ClientStatus @default(ONBOARDING)
   onboardingCompletedAt DateTime?
 
+  /// R63: automatic WhatsApp payment reminders for this school (paused e.g. during a dispute).
+  autoReminders Boolean @default(true)
+
   ownerId     String // account owner, initially the deal owner
   owner       User   @relation("ClientOwner", fields: [ownerId], references: [id])
   createdById String
@@ -469,6 +472,7 @@ model Client {
   logo             SchoolLogo?
   expenses         Expense[]
   contacts         ClientContact[]
+  paymentReminders PaymentReminder[]
   renewals         Opportunity[]     @relation("Renewals")
   transfers        OwnerTransfer[]
   materialIssues   MaterialIssue[]
@@ -834,6 +838,7 @@ model Invoice {
   items       InvoiceItem[]
   payments    Payment[]
   creditNotes CreditNote[]
+  reminders   PaymentReminder[]
   tasks       Task[]
 
   @@unique([year, month, seq])
@@ -1380,4 +1385,33 @@ model ProductionLine {
   /// [{ name, qty }]: items used for ONE kit.
   components        Json
   sortOrder         Int
+}
+
+/// R63: each automatic WhatsApp payment reminder per invoice and schedule date (3 days before due, due date, every
+/// 7 days overdue), so the same reminder is never sent twice; failed ones are tried again on the next run.
+model PaymentReminder {
+  id           String          @id @default(cuid())
+  invoiceId    String
+  invoice      Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  clientId     String
+  client       Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// The schedule date this reminder is for (IST date).
+  scheduledFor DateTime        @db.Date
+  status       ReminderStatus
+  to           String
+  /// WhatsApp's message id when sent; the error text when not.
+  messageId    String?
+  error        String?
+  attempts     Int             @default(1)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([invoiceId, scheduledFor])
+  @@index([clientId, createdAt])
+  @@index([createdAt])
+}
+
+enum ReminderStatus {
+  SENT
+  FAILED
 }

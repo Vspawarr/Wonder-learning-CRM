@@ -18,6 +18,7 @@ const DOCS = [
   { id: "changelog", file: "docs/CHANGELOG.md", label: "Change log" },
   { id: "deploy", file: "DEPLOY.md", label: "Going online" },
   { id: "recovery", file: "docs/DISASTER_RECOVERY.md", label: "Disaster recovery" },
+  { id: "whatsapp", file: "docs/WHATSAPP_SETUP.md", label: "WhatsApp setup" },
 ] as const;
 
 /** Links between the documents ("REQUIREMENTS.md#r9") stay inside this page. */

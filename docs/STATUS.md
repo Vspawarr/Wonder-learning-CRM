@@ -30,7 +30,7 @@ _Last updated: 25 Nov 2026. Update this page whenever the situation changes._
 | **Compressed PDFs of the Nursery and LKG book covers** (under ~10 MB each; the 62 MB Nursery file on Drive is too big to download) | Book cover designer for those classes (UKG is done) | R58 |
 | Hiren Sir / owner: review the **8 ID card designs** (Marketing → Tools) and decide: Tools tab, separate HTML file, or both; samples for more design types (visiting card, certificate…) | Final approach for the designer | R57 |
 | Which pages are slow, on which devices / browsers | Speeding up the site | R53 |
-| WhatsApp Business API + client approval | Automatic WhatsApp reminders (on hold) | R53 |
+| **WhatsApp Business API** for automatic payment reminders: Meta Business account, WhatsApp number, approved "payment_reminder" template, token + `CRON_SECRET` in Vercel, then switch on (docs/WHATSAPP_SETUP.md; built 5 Dec, off until then) | Automatic WhatsApp payment reminders | R63 |
 | **Staff: reinstall the Android app (version 1.3)** from the "Download app" page, so WhatsApp gets the PDF with the message | Older app versions send only the link | R43 |
 | **Prices (and MRP) for the 10 "Other Note book" items** (O01–O10) from the new "Kit Cost" Excel, and the open points in `docs/PRICING.md` | Settings → Products; until priced they can't be added inside a kit | R47 |
 | **Ask the owner, when we move to the main domain: the company's bank account names, the company card and the office cash, with their opening balances and the date** (owner: "I'll provide, ask me when we deploy on main domain"). Then add them in Accounts → Account books | Company accounts (built 5 Oct) need them for correct balances; until then entries show as "Not assigned" | R39 |
