@@ -23,6 +23,7 @@ import * as dispatch from "@/server/finance/dispatch";
 import * as material from "@/server/finance/material";
 import * as marketing from "@/server/marketing";
 import * as reminders from "@/server/finance/reminders";
+import * as portalAdmin from "@/server/portal/admin";
 import * as inventory from "@/server/inventory";
 import * as files from "@/server/files";
 import * as contacts from "@/server/contacts";
@@ -351,6 +352,12 @@ export const deleteMarketing = async (id: string) => run((u) => marketing.delete
 export const setClientAutoReminders = async (clientId: string, on: boolean) => run((u) => reminders.setClientAutoReminders(u, clientId, on));
 export const sendTestReminder = async (mobile: string) =>
   run(async (u) => reminders.sendTestReminder(u, mobile, `${(await headers()).get("x-forwarded-proto") ?? "https"}://${(await headers()).get("host")}`));
+/* R64: school portal access (CRM side) */
+export const setPortalSettings = async (clientId: string, data: unknown) => run((u) => portalAdmin.setPortalSettings(u, clientId, data));
+export const createSchoolLogin = async (clientId: string, data: unknown) => run((u) => portalAdmin.createSchoolLogin(u, clientId, data));
+export const resetPortalPassword = async (id: string) => run((u) => portalAdmin.resetPortalPassword(u, id));
+export const setPortalUserActive = async (id: string, active: boolean) => run((u) => portalAdmin.setPortalUserActive(u, id, active));
+export const answerSupport = async (id: string, data: unknown) => run((u) => portalAdmin.answerSupport(u, id, data));
 export const designSchoolLogo = async (key: string) => marketing.designSchoolLogo(await requireUser(), key);
 
 // R54: inventory and production.

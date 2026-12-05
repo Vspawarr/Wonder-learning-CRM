@@ -420,6 +420,18 @@ Menu → **Operations → Inventory & production** (R54). The production team's 
   damaged, whole kit or one item); **Send replacement** → "What leaves the store" (whole kit or one item).
 - PDF / Excel on each tab. Start with **opening stock** for each item and kit.
 
+## 9g. School portal (schools' own login)
+
+**Give a school its login** (Admin / Sales Head): client page → **School portal** tab → tick **School portal on** →
+choose what it sees (Orders & delivery, Invoices & payments, Documents, Marketing material, Support) → **Save access**
+→ **Add school login** (name, mobile) → **Share on WhatsApp** the login details (the password shows only once). The
+school opens **/portal/login** (or "Sign in to the school portal" under the staff sign-in, or the app), signs in with
+the login ID or mobile, and chooses its own password.
+- **Forgot password:** School portal tab → **Reset password** → share again. **Stop access:** Switch off one login, or
+  untick School portal on (all logins of the school).
+- **Support requests** from the school arrive as a to-do for the salesperson and in the School portal tab →
+  **Answer** (the school sees the answer) or **Close**.
+
 ## 9f. Automatic WhatsApp payment reminders
 
 Once switched on (Settings → Features), the CRM sends each school a WhatsApp payment reminder by itself: **3 days before

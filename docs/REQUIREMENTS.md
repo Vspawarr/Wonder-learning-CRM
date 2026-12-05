@@ -810,3 +810,21 @@ invoice that opens WhatsApp; it stays.)
 | **Pause per school** | ✅ | Client → Invoices & payments → "Automatic WhatsApp reminders: Pause / Turn on" |
 | **Switch** | ✅ | Settings → Features → "Automatic WhatsApp payment reminders", **off** until WhatsApp is connected |
 | **WhatsApp Business API account** | ⏳ | Client: Meta Business account, WhatsApp number, approved "payment_reminder" template, token → Vercel (docs/WHATSAPP_SETUP.md) |
+
+## R64. School login and student / parent login (app and web), LMS; access given from the CRM (5 Dec)
+
+"Now the another requirement. 1. School login App and web 2. Student/parent login APP and web. On this data and LMS will
+run as per requirement. All access and authorisation will be given from CRM."
+
+Owner's choices: school sees **orders / delivery / invoices, manages students & classes, teachers & progress, marketing
+& support**; students / parents get **digital books & lessons, activities / quizzes / worksheets, homework &
+announcements, attendance & report card**; parent login by **mobile OTP and password**; **LMS content files exist**
+and will be uploaded. Built in phases; one website and one app, each person sees only their own home after login.
+
+| Phase / change | Status | Notes |
+|---|---|---|
+| **A. School portal** (`/portal`, web and the Android app) | ✅ | School logins created in the CRM (client → **School portal**): switch on / off per school, choose sections (Orders & delivery, Invoices & payments, Documents, Marketing material, Support), Add school login (login ID + password shown once, Share on WhatsApp), Reset password, Switch off. School sees only its own orders (step by step), invoices / receipts / quotations (PDF), amount due, documents, marketing material and the ID card / book cover designers, raises support requests (to-do for its salesperson, answered from the CRM). New password at first sign-in; 5 wrong tries lock 15 min. A school login can't open any CRM page. Switch: Settings → Features → School portal |
+| **B. Students, parents, teachers** | ⏳ | Classes / divisions, students (form or Excel), parent logins (password + WhatsApp OTP), teacher logins, student limit set from the CRM, parent consent |
+| **C. LMS content** | ⏳ | Content library in the CRM (class → book → lessons: PDFs, videos, activities) matched to the kit bought; progress |
+| **D. School activity** | ⏳ | Homework, announcements, attendance, report cards, quizzes / worksheets, notifications |
+| Before real parents use it | ⏳ | Paid hosting (Vercel Pro, Neon paid), file storage for content (Cloudflare R2 / Vercel Blob; videos on YouTube unlisted / Vimeo), privacy policy and parent consent (DPDP Act 2023) |

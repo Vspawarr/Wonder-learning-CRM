@@ -7,6 +7,11 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 5 Dec 2026
 
+- `pending` **School portal (phase A of school / parent logins).** Schools sign in at /portal (web and app) with a login
+  created on their client page → School portal (choose sections, reset, switch off): their orders step by step,
+  invoices, receipts, amount due, documents, marketing material and design tools, support requests answered from the
+  CRM. School logins never reach the CRM. (R64)
+
 - `a59aa20` **Automatic WhatsApp payment reminders.** The CRM sends each school's payment reminder by itself (3 days
   before due, on the due date, then weekly) from the company's WhatsApp Business number; Settings → WhatsApp reminders
   (status, test, log with PDF / Excel); pause per school; off until the WhatsApp API is connected. Also: the code

@@ -101,6 +101,7 @@ Sales orders are SO/YYYY/MM/NNN (on screen; the number prints on proforma and in
 
 | Upload | Where | Accepts | Code |
 |---|---|---|---|
+| School portal files (R64) | Portal → Documents → Open / Download (`/api/portal/files/<id>`); Invoices & payments → View PDF / Receipt (share links `/i/`, `/r/`, `/q/`) | The school's own documents and PDFs only | `src/server/portal/school.ts` |
 | WhatsApp reminders log (R63) | Settings → WhatsApp reminders → PDF / Excel (`/api/export/reminders`) | Sent / tried, reminder for, school, invoice, WhatsApp to, status, problem | `reminders` in `src/server/reports/index.ts` |
 | Preview on phones / app (R62) | Any Preview / View link to a CRM file | Shows the PDF or picture in `/view` (Download button there) | `src/app/view/` |
 | Full backup (R61) | Settings → Backup → Download full backup (`/api/admin/backup`, Admin / Director) | `wonder-crm-backup-YYYY-MM-DD-HH-MM.json.gz`: every table + files; read back only by `scripts/restore-backup.ts` | `src/server/backup.ts` |

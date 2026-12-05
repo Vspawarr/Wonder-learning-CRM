@@ -151,6 +151,21 @@ client shows a warning (the user may still save). The Excel upload skips same sc
   uploaded files; not exports, templates, backup) as a page is redirected to `/view` (unless `download=1`).
 - **New version reload** (R62, `src/components/version-watch.tsx`, `/api/version`): when a newer version is live,
   the CRM reloads itself once: on coming back to the screen with no pop-up open, or on the next page change.
+- **School portal** (R64, phase A; switch Settings → Features → School portal). Portal logins are `PortalUser` rows
+  (kind School login now; Teacher / Parent later), separate from staff `User`s; they sign in at `/portal/login` with
+  login ID or mobile + password (provider "portal" in `src/auth.ts`), 5 wrong tries lock 15 minutes, a new / reset
+  password must be changed at the next sign-in. A portal login reaches only `/portal`, `/api/portal/…` and `/view`
+  (everything else redirects to `/portal`); staff opening `/portal` go to the CRM. Given from the client page →
+  **School portal** by Admin / Director / Sales Head (the salesperson sees it): portal on / off for the school
+  (`Client.portalEnabled`: off stops all its logins at once), sections (`Client.portalSections`, list in
+  `src/lib/portal.ts`), Add school login (login ID like `sunshinekids.104`, password shown once and shared on WhatsApp,
+  stored only as a hash), Reset password, Switch off; each change is on the client's timeline. The school sees only its
+  own records (`src/server/portal/school.ts`): order tracker steps (without internal notes), issued invoices with
+  amount due (cheques not cleared and payments awaiting approval not counted), approved receipts, sent quotations (PDFs
+  through the existing share links), documents (`/api/portal/files/<id>`, own school only), marketing library and the
+  designers. **Support requests** (`SupportRequest`): saved, a HIGH to-do for the school's salesperson ("Support
+  request #N – …") and a timeline note; answered / closed / reopened from the School portal tab, which completes the
+  to-do; the answer shows in the portal.
 - **Automatic WhatsApp payment reminders** (R63, `src/server/finance/reminders.ts`): daily (Vercel Cron, ~10:00 IST,
   `CRON_SECRET`) for invoices with something still payable (balance − cheques waiting to clear − payments awaiting
   approval) whose school isn't paused. Schedule: due − 3 days (if not before the invoice date), the due date, due + 7,

@@ -48,6 +48,8 @@ model User {
   updatedAt    DateTime  @updatedAt
 
   passwordResets PasswordReset[]
+  portalUsersMade PortalUser[] @relation("PortalUserCreatedBy")
+  supportAnswered SupportRequest[] @relation("SupportAnsweredBy")
 
   leadsAssigned      Lead[]                   @relation("LeadAssignedTo")
   leadsCreated       Lead[]                   @relation("LeadCreatedBy")
@@ -452,6 +454,11 @@ model Client {
   /// R63: automatic WhatsApp payment reminders for this school (paused e.g. during a dispute).
   autoReminders Boolean @default(true)
 
+  /// R64: the school's own login (school portal), switched on and controlled from the CRM.
+  portalEnabled  Boolean  @default(false)
+  /// Portal sections the school sees (PORTAL_SECTIONS in src/lib/portal.ts).
+  portalSections String[] @default(["orders", "accounts", "documents", "marketing", "support"])
+
   ownerId     String // account owner, initially the deal owner
   owner       User   @relation("ClientOwner", fields: [ownerId], references: [id])
   createdById String
@@ -473,6 +480,8 @@ model Client {
   expenses         Expense[]
   contacts         ClientContact[]
   paymentReminders PaymentReminder[]
+  portalUsers      PortalUser[]
+  supportRequests  SupportRequest[]
   renewals         Opportunity[]     @relation("Renewals")
   transfers        OwnerTransfer[]
   materialIssues   MaterialIssue[]
@@ -1414,4 +1423,69 @@ model PaymentReminder {
 enum ReminderStatus {
   SENT
   FAILED
+}
+
+/// R64: someone outside Wonder Learning who signs in to the portal: a school's own login now; teachers and parents
+/// later (R64 phase B). Kept apart from staff (User) so a portal login can never reach the CRM. Created and controlled
+/// only from the CRM (client → School portal).
+model PortalUser {
+  id                 String     @id @default(cuid())
+  kind               PortalKind
+  name               String
+  /// The login ID the person types (lower case, unique).
+  login              String     @unique
+  mobile             String?
+  email              String?
+  passwordHash       String
+  /// A new or reset password must be changed at the next sign-in.
+  mustChangePassword Boolean    @default(true)
+  active             Boolean    @default(true)
+  failedLogins       Int        @default(0)
+  lockedUntil        DateTime?
+  lastLoginAt        DateTime?
+  clientId           String
+  client             Client     @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdById        String
+  createdBy          User       @relation("PortalUserCreatedBy", fields: [createdById], references: [id])
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+
+  supportRequests SupportRequest[]
+
+  @@index([clientId])
+}
+
+enum PortalKind {
+  SCHOOL_ADMIN
+  TEACHER
+  PARENT
+}
+
+/// R64: a request a school raises in its portal (material problem, order, invoice, other); answered from the CRM.
+model SupportRequest {
+  id           String        @id @default(cuid())
+  number       Int           @unique @default(autoincrement())
+  clientId     String
+  client       Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  portalUserId String?
+  portalUser   PortalUser?   @relation(fields: [portalUserId], references: [id], onDelete: SetNull)
+  category     String
+  subject      String
+  message      String
+  status       SupportStatus @default(OPEN)
+  reply        String?
+  answeredById String?
+  answeredBy   User?         @relation("SupportAnsweredBy", fields: [answeredById], references: [id])
+  answeredAt   DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([clientId, createdAt])
+  @@index([status])
+}
+
+enum SupportStatus {
+  OPEN
+  ANSWERED
+  CLOSED
 }

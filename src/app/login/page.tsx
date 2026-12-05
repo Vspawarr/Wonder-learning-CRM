@@ -39,6 +39,10 @@ export default async function LoginPage() {
           <div className="card mt-6">
             <LoginForm />
           </div>
+          {/* R64: schools sign in on their own page. */}
+          <p className="small muted mt-4 text-center">
+            School of Wonder Learning? <a href="/portal/login">Sign in to the school portal</a>
+          </p>
           <div className="mt-4 flex justify-center">
             <DownloadAppLink />
           </div>

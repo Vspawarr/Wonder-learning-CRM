@@ -24,6 +24,8 @@ import { renewalCandidates } from "@/server/renewals";
 import { QuotationsPanel } from "../../pipeline/quotations";
 import { ClientActions, RemoveClientButton } from "./client-actions";
 import { InvoicesPanel, PaymentsPanel, SalesOrdersPanel } from "./finance";
+import { PortalCard } from "./portal";
+import { portalInfo } from "@/server/portal/admin";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireUser();
@@ -44,6 +46,7 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
   // With extra contacts switched off, messages go to the main contact only.
   const c = features.contacts ? c0 : { ...c0, people: [] };
   const renewal = features.renewals ? await renewalCandidates(user, c0.id) : null;
+  const portal = features.portal ? await portalInfo(user, c0.id) : null;
   const [sales, pendingTransfer] = features.transfers ? await Promise.all([salesTeam(), pendingTransferFor("client", c0.id)]) : [[], null];
   const today = todayIST();
   const period = resolvePeriod({}, yearAnchor(await selectedRange()));
@@ -171,6 +174,16 @@ export default async function ClientPage({ params }: { params: Promise<{ id: str
     },
     ...(features.documents
       ? [{ id: "docs", label: c.docs.total ? `Documents ${c.docs.done}/${c.docs.total}` : "Documents", panel: <Card title="Documents"><DocumentsCard client={c} /></Card> }]
+      : []),
+    // R64: the school's own login (school portal): switched on, sections, logins and support requests.
+    ...(portal
+      ? [
+          {
+            id: "portal",
+            label: portal.requests.filter((r) => r.status === "OPEN").length ? `School portal · ${portal.requests.filter((r) => r.status === "OPEN").length} open` : "School portal",
+            panel: <PortalCard clientId={c.id} schoolName={c.schoolName} mobile={c.mobile} contactName={c.contactName} info={portal} />,
+          },
+        ]
       : []),
     { id: "activity", label: "Timeline", panel: <Card title="Activity"><ActivityLog items={c.activities} /></Card> },
   ];

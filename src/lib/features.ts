@@ -23,6 +23,10 @@ export const FEATURES = {
     hint: "Sends each school's payment reminder on WhatsApp by itself: 3 days before the due date, on the due date, then every 7 days while unpaid. Needs the company's WhatsApp Business API (Settings → WhatsApp reminders).",
     defaultOff: true,
   },
+  portal: {
+    label: "School portal",
+    hint: "Schools sign in to their own portal (web and app) to see orders, delivery, invoices, documents and marketing material and to raise support requests. Each school's login is created on its client page → School portal.",
+  },
   guide: { label: "How it works guide", hint: "A \"How it works\" page in the menu for everyone: the whole workflow and every button, step by step." },
 } as const;
 

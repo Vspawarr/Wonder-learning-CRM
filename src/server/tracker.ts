@@ -33,9 +33,10 @@ export const TRACK_FILTERS: Record<string, { label: string; stages: TrackStage[]
 
 type Step = { state: "done" | "now" | "todo" | "skip"; title: string; lines: string[] };
 
-export async function orderTracker(user: SessionUser, f: { show?: string; q?: string; owner?: string } = {}) {
+export async function orderTracker(user: SessionUser, f: { show?: string; q?: string; owner?: string; clientId?: string } = {}) {
   const features = await getFeatures();
-  const owner = seesAllSales(user.role) && f.owner ? { ownerId: f.owner } : {};
+  // R64: `clientId` limits it to one school (the school portal).
+  const owner = { ...(seesAllSales(user.role) && f.owner ? { ownerId: f.owner } : {}), ...(f.clientId ? { id: f.clientId } : {}) };
   const [pos, orders, invoices] = await Promise.all([
     // Received POs not yet made into a sales order.
     db.quotation.findMany({
