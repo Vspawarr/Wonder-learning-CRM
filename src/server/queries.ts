@@ -112,6 +112,8 @@ export async function leadsList(user: SessionUser, f: LeadFilters) {
   if (status === "Active") where.status = { in: [...ACTIVE_LEAD_STATUSES] };
   else if (status === "Converted") where.status = "CONVERTED";
   else if (status === "Disqualified") where.status = "DISQUALIFIED";
+  // Owner, 8 Dec: a lead whose school is now a client leaves the lead list (it lives under Clients); still under Converted.
+  else where.NOT = { opportunities: { some: { client: { isNot: null } } } };
   if (f.src) where.source = f.src;
   // R44: salesperson filter, for those who see everyone's leads.
   if (f.owner && seesAllSales(user.role)) where.assignedToId = f.owner;
@@ -610,7 +612,7 @@ export async function clientsList(user: SessionUser, f: { q?: string; status?: s
 const quoteInclude = {
   _count: { select: { items: true, salesOrders: true } },
   preparedBy: { select: { name: true } },
-  items: { select: { description: true }, orderBy: { sortOrder: "asc" } },
+  items: { select: { description: true, price: true }, orderBy: { sortOrder: "asc" } },
   schoolPoFile: { select: { fileName: true } },
 } as const;
 
@@ -627,6 +629,12 @@ function quoteSummary(q: Prisma.QuotationGetPayload<{ include: typeof quoteInclu
     validUntil: addDays(fromDbDate(q.date), q.validityDays),
     expired: q.status === "SENT" && addDays(fromDbDate(q.date), q.validityDays) < todayIST(),
     itemNames: q.items.map((i) => i.description),
+    /** Price per kit of each line (as the school sees it). */
+    itemPrices: q.items.map((i) => Number(i.price)),
+    /** PO value from the PO template's kits × price (null until kits are entered). */
+    poValue: ((k) => (k.some((n) => n) ? Math.round(q.items.reduce((t, it, i) => t + (k[i] ?? 0) * Number(it.price), 0) * 100) / 100 : null))(
+      ((q.poDetails ?? {}) as { kits?: (number | null)[] }).kits ?? [],
+    ),
     preparedBy: q.preparedBy.name,
     shareToken: q.shareToken,
     poNumber: q.poNumber,
@@ -648,6 +656,7 @@ export async function clientDetail(user: SessionUser, id: string) {
       owner: { select: { id: true, name: true } },
       // R63: the latest automatic WhatsApp payment reminder, shown on the Invoices panel.
       paymentReminders: { orderBy: { updatedAt: "desc" }, take: 1, select: { status: true, updatedAt: true, error: true } },
+      logo: { select: { fileName: true, uploadedAt: true } },
       opportunity: {
         select: {
           id: true,
@@ -757,6 +766,8 @@ export async function clientDetail(user: SessionUser, id: string) {
     since: c.createdAt.toISOString(),
     onboardingCompletedAt: c.onboardingCompletedAt?.toISOString() ?? null,
     autoReminders: c.autoReminders,
+    /** The school's logo (Documents tab; also on the PO template, school portal and designers). */
+    logo: c.logo ? { fileName: c.logo.fileName, uploadedAt: c.logo.uploadedAt.toISOString() } : null,
     paymentReminders: c.paymentReminders.map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() })),
     owner: c.owner,
     opportunity: c.opportunity,

@@ -836,3 +836,18 @@ and will be uploaded. Built in phases; one website and one app, each person sees
 | Change | Status | Notes |
 |---|---|---|
 | **Claude skill "wonderlearning-pptx"** | ✅ | Makes any PowerPoint deck in the brand: Wonder purple, the logo's six puzzle colours (rainbow band, card strips, charts), logo on cover / footer / closing, Office-safe fonts (Century Gothic + Calibri; Quicksand + Figtree optional), company contact on the last slide. Layouts: cover, section, bullets (+ picture), cards, big numbers, two columns, table, chart, thank-you. Kept in `.claude/skills/wonderlearning-pptx/` (used automatically in this project) and sent as `wonderlearning-pptx.skill` to add to the Claude account |
+
+## R66. PO value vs cheques, quotation value, done to-dos, client leads, school logo (8 Dec)
+
+"While sending PO template we should know quoted amount. Also total of CDC and PDC should match total of PO value,
+unless PO template should not generated. Quotation value should display at given SS in Quotation section. In to do
+list if task is mark completed then still it is visible there. If lead is converted to client then remove it from
+lead. In documents of client add logo, and this logo will reflect everywhere where school logo is needed."
+
+| Change | Status | Notes |
+|---|---|---|
+| **PO template: quoted amount and payment check** | ✅ | Each kit shows its quoted rate per kit and kits × rate; a box shows PO value, cheques / payments total and the difference. **Save (which makes the PO template) stays blocked until the CDC / PDC / DD / NEFT rows add up to the PO value** (to the rupee); the server refuses it too |
+| **Quotation value on the quotation card** | ✅ | "Quoted: LKG Kit ₹3,000/kit · …" and, once the PO template has kits, "PO value ₹…" |
+| **Completed to-dos hidden** | ✅ | Calendar and list show only open to-dos; **Show completed** brings done / cancelled ones back |
+| **Client's lead leaves the lead list** | ✅ | A lead whose school became a client is no longer under Leads → All (or in its export); still under **Converted** and on the client's history |
+| **School logo in client Documents** | ✅ | Documents tab → School logo: Upload / Replace / Remove (PNG or JPG, 2 MB). The same logo is used on the PO template, the school portal and the ID card / book cover designers |

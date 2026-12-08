@@ -3,7 +3,7 @@
 // Client page: extra contacts (Principal, Accounts…) and documents.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Field, Modal, Options, useAction } from "@/components/client";
+import { Field, Modal, Options, useAction, useToast } from "@/components/client";
 import { Icon } from "@/components/icons";
 import { Pill } from "@/components/ui";
 import { deleteClientFile, deleteContact, saveContact } from "@/app/actions";
@@ -120,6 +120,7 @@ export function DocumentsCard({ client }: { client: ClientDetail }) {
   const d = client.docs;
   return (
     <>
+      <SchoolLogoCard clientId={client.id} logo={client.logo} />
       {d.total ? (
         <div className="mb-3 rounded-xl border border-line bg-surf2 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -227,5 +228,69 @@ function UploadModal({ clientId, types, category, onClose }: { clientId: string;
         <input className="in" id="doc-file" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </Field>
     </Modal>
+  );
+}
+
+/**
+ * The school's logo, uploaded once here (owner, 8 Dec) and used everywhere a school logo is needed: the PO template,
+ * the school portal header and the ID card / book cover designers.
+ */
+function SchoolLogoCard({ clientId, logo }: { clientId: string; logo: ClientDetail["logo"] }) {
+  const router = useRouter();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const [v, setV] = useState(0);
+  const send = async (method: "POST" | "DELETE", body?: FormData) => {
+    setBusy(true);
+    try {
+      const r = (await (await fetch(`/api/clients/${clientId}/logo`, { method, body })).json()) as { ok: boolean; error?: string };
+      if (!r.ok) return toast(r.error ?? "Something went wrong.", true);
+      toast(method === "POST" ? "Logo saved. It is used on the PO template, school portal and designers." : "Logo removed.");
+      setV((n) => n + 1);
+      router.refresh();
+    } catch {
+      toast("The upload failed. Please try again.", true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surf2 p-3">
+      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-white">
+        {logo ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`/api/clients/${clientId}/logo?v=${v}-${logo.uploadedAt}`} alt="School logo" className="h-full w-full object-contain p-1" />
+        ) : (
+          <span className="small faint">No logo</span>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <b>School logo</b>
+        <div className="small muted">
+          {logo ? `${logo.fileName} · ` : ""}Used on the PO template, the school portal and the ID card / book cover designers. PNG or JPG, up to 2 MB.
+        </div>
+      </div>
+      <label className={`btn sm ${busy ? "pointer-events-none opacity-50" : ""}`}>
+        {logo ? "Replace" : "Upload logo"}
+        <input
+          type="file"
+          accept="image/png,image/jpeg"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            const fd = new FormData();
+            fd.append("file", f);
+            void send("POST", fd);
+          }}
+        />
+      </label>
+      {logo ? (
+        <button className="btn sm" disabled={busy} onClick={() => confirm("Remove the school's logo?") && send("DELETE")}>
+          Remove
+        </button>
+      ) : null}
+    </div>
   );
 }

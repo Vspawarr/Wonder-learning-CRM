@@ -380,10 +380,10 @@ describe("deal value from the PO template (R33)", () => {
     const { savePoTemplate } = await import("@/server/finance/po");
     const q = await createQuotation(exA, oppId, quote());
     await markQuotationSent(exA, q, "download");
-    await savePoTemplate(exA, q, { kits: [10, 5], customise: [], cheques: [], remarks: [] });
+    await savePoTemplate(exA, q, { kits: [10, 5], customise: [], cheques: [{ mode: "CDC", amount: 10 * 2800 + 5 * 3400 }], remarks: [] });
     expect(Number((await db.opportunity.findUniqueOrThrow({ where: { id: oppId } })).expectedValue)).toBe(10 * 2800 + 5 * 3400);
     await db.opportunity.update({ where: { id: oppId }, data: { expectedValue: 99999 } });
-    await savePoTemplate(exA, q, { kits: [20, 5], customise: [], cheques: [], remarks: [] });
+    await savePoTemplate(exA, q, { kits: [20, 5], customise: [], cheques: [{ mode: "CDC", amount: 20 * 2800 + 5 * 3400 }], remarks: [] });
     expect(Number((await db.opportunity.findUniqueOrThrow({ where: { id: oppId } })).expectedValue)).toBe(99999);
   });
 });

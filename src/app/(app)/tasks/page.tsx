@@ -16,7 +16,7 @@ import Link from "next/link";
 
 export const metadata = { title: "To-do" };
 
-export default async function TasksPage({ searchParams }: { searchParams: Promise<{ team?: string; kind?: string; new?: string; from?: string; to?: string; view?: string; cal?: string; d?: string }> }) {
+export default async function TasksPage({ searchParams }: { searchParams: Promise<{ team?: string; kind?: string; new?: string; from?: string; to?: string; view?: string; cal?: string; d?: string; done?: string }> }) {
   const user = await requireUser();
   const sp = await searchParams;
   const canTeam = seesAllSales(user.role);
@@ -24,6 +24,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   const kind: TaskKind = sp.kind === "todos" || sp.kind === "followups" ? sp.kind : "all";
   // Calendar (month / week) by default, or the list; the calendar loads the days it shows.
   const calendar = sp.view !== "list";
+  // Completed / cancelled to-dos are hidden unless asked for (owner, 8 Dec: a done to-do shouldn't stay on the list).
+  const showDone = sp.done === "1";
   const mode = sp.cal === "week" ? "week" : "month";
   const anchor = sp.d && isDateStr(sp.d) ? sp.d : todayIST();
   const range = calendar ? calendarRange(mode, anchor) : { from: sp.from, to: sp.to };
@@ -40,6 +42,10 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       </PageHeader>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
         <TodoFilters canTeam={canTeam} />
+        <div className="flex flex-wrap items-center gap-2.5">
+        <Link className={`chip no-underline ${showDone ? "on" : ""}`} href={doneHref(sp, !showDone)} scroll={false}>
+          {showDone ? "✓ Showing completed" : "Show completed"}
+        </Link>
         <div className="chips" role="group" aria-label="View">
           <Link className={`chip no-underline ${calendar ? "" : "on"}`} href={viewHref(sp, "list")}>
             List
@@ -50,10 +56,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
             </span>
           </Link>
         </div>
+        </div>
       </div>
       {calendar ? (
         <TaskCalendar
-          tasks={[...tasks.open, ...tasks.done]}
+          tasks={showDone ? [...tasks.open, ...tasks.done] : tasks.open}
           overdue={tasks.overdue}
           mode={mode}
           anchor={anchor}
@@ -70,7 +77,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
           </div>
           <TaskBoard
             open={tasks.open}
-            done={tasks.done}
+            done={showDone ? tasks.done : []}
             today={todayIST()}
             showOwner={team}
             invoices={Object.fromEntries(invoices.map((i) => [i.id, i]))}
@@ -87,5 +94,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
 function viewHref(sp: Record<string, string | undefined>, view: string) {
   const q = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && !["view", "from", "to", "new"].includes(k)) as [string, string][]);
   if (view) q.set("view", view);
+  return `/tasks${q.size ? `?${q}` : ""}`;
+}
+
+function doneHref(sp: Record<string, string | undefined>, on: boolean) {
+  const q = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && !["done", "new"].includes(k)) as [string, string][]);
+  if (on) q.set("done", "1");
   return `/tasks${q.size ? `?${q}` : ""}`;
 }

@@ -10,6 +10,7 @@ import { financialYear } from "@/lib/fy";
 import { Prisma } from "@/generated/prisma/client";
 import { getDocumentSettings, startingNumber } from "../documents";
 import type { SessionUser } from "@/lib/permissions";
+import { poPaymentCheck } from "@/lib/po-check";
 import { DomainError } from "../errors";
 import { loadQuotation } from "../quotation/service";
 import { logoForQuotation } from "../school-logo";
@@ -229,6 +230,9 @@ export async function savePoTemplate(user: SessionUser, quotationId: string, raw
   const q = await loadQuotation(user, quotationId);
   if (q.status !== "SENT") throw new DomainError("Send the quotation first; the PO template is made from a sent quotation.");
   const d = parse(poDetailsInput, raw);
+  // Owner, 8 Dec: the PO template is made only when the advance cheques / payments add up to the PO value.
+  const check = poPaymentCheck(q.items.map((i) => Number(i.price)), d);
+  if (!check.ok) throw new DomainError(check.error);
   for (let attempt = 0; attempt < 5; attempt++) {
     const poNumber = q.poNumber ?? (await nextPoNumber());
     try {

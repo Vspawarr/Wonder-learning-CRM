@@ -22,6 +22,8 @@ import {
   receivePo,
 } from "@/app/actions";
 import { fmtDate, istDate, todayIST } from "@/lib/dates";
+import { inrExact } from "@/lib/format";
+import { poPaymentCheck } from "@/lib/po-check";
 import { customDelta, customLabel, isCustomised, type KitCustom } from "@/lib/kit-custom";
 import type { ProductOption, QuoteSummary } from "@/server/queries";
 import type { QuoteParent } from "@/server/quotation/service";
@@ -135,6 +137,21 @@ export function QuotationsPanel({
                     {q.lines === 1 ? "" : "s"} · {q.preparedBy}
                     {features.quoteExpiry ? ` · valid till ${q.validUntil.split("-").reverse().join("/")}` : ""}
                     {q.sentAt ? ` · sent ${fmtDate(istDate(q.sentAt), today)} by ${VIA[q.sentVia ?? ""] ?? q.sentVia}` : ""}
+                  </div>
+                  {/* Owner, 8 Dec: the quoted value on the card. */}
+                  <div className="small">
+                    Quoted:{" "}
+                    {q.itemNames.map((n, i) => (
+                      <span key={i}>
+                        {i ? " · " : ""}
+                        {n} <b>{inrExact(q.itemPrices[i])}</b>/kit
+                      </span>
+                    ))}
+                    {q.poValue ? (
+                      <>
+                        {" · "}PO value <b>{inrExact(q.poValue)}</b>
+                      </>
+                    ) : null}
                   </div>
                   {q.schoolPo ? (
                     <div className="small">
@@ -901,6 +918,9 @@ export function PoTemplateModal({ q, target, me, onClose }: { q: Q; target: Quot
     toast(WHATSAPP_DONE[waPo.send(mobile, text)]);
   };
   const setCheque = (i: number, patch: Partial<(typeof v.cheques)[number]>) => edit({ cheques: v.cheques.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
+  // Owner, 8 Dec: PO value (kits × quoted rate) and the advance cheques must match before the PO template is made.
+  const num = (s: string) => (s.trim() && Number.isFinite(Number(s.replace(/,/g, ""))) ? Number(s.replace(/,/g, "")) : null);
+  const check = poPaymentCheck(q.itemPrices, { kits: v.kits.map(num), cheques: v.cheques.map((c) => ({ amount: num(c.amount) })) });
 
   return (
     <Modal
@@ -912,7 +932,7 @@ export function PoTemplateModal({ q, target, me, onClose }: { q: Q; target: Quot
           <button className="btn" onClick={onClose}>
             Close
           </button>
-          <button className="btn pri" disabled={pending} onClick={save}>
+          <button className="btn pri" disabled={pending || (!saved && !check.ok)} onClick={save} title={check.ok ? undefined : check.error}>
             {pending ? "Saving…" : saved ? "Saved" : "Save"}
           </button>
         </>
@@ -920,12 +940,16 @@ export function PoTemplateModal({ q, target, me, onClose }: { q: Q; target: Quot
     >
       <SchoolLogoField quotationId={q.id} version={logoV} onChange={() => setLogoV((n) => n + 1)} />
       <h3 className="mt-4">Quantities (kits demanded)</h3>
-      <p className="small muted">Leave blank for the school to fill in by hand.</p>
+      <p className="small muted">Quoted rate per kit × kits = PO value.</p>
       <div className="mt-2 flex flex-col gap-2">
         {q.itemNames.map((name, i) => (
           <div key={i} className="grid grid-cols-[minmax(0,1fr)_96px] items-center gap-2">
-            <label className="min-w-0 truncate" htmlFor={`pot-${i}`}>
-              {name}
+            <label className="min-w-0" htmlFor={`pot-${i}`}>
+              <span className="block truncate">{name}</span>
+              <span className="small muted">
+                Quoted {inrExact(q.itemPrices[i])}/kit
+                {num(v.kits[i]) ? ` · ${inrExact(Math.round((num(v.kits[i]) ?? 0) * q.itemPrices[i] * 100) / 100)}` : ""}
+              </span>
             </label>
             <input
               className="in text-right"
@@ -1012,6 +1036,23 @@ export function PoTemplateModal({ q, target, me, onClose }: { q: Q; target: Quot
             <Icon name="plus" size={14} /> Add cheque
           </button>
         ) : null}
+      </div>
+      <div className={`mt-3 rounded-xl border p-3 ${check.ok ? "border-line bg-surf2" : "border-coral bg-coralsoft"}`} role="status">
+        <div className="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <div className="small muted">PO value</div>
+            <b>{inrExact(check.value)}</b>
+          </div>
+          <div>
+            <div className="small muted">Cheques / payments</div>
+            <b>{inrExact(check.paid)}</b>
+          </div>
+          <div>
+            <div className="small muted">{check.paid > check.value ? "Too much" : "Difference"}</div>
+            <b className={check.ok ? "text-mint" : "text-coral"}>{check.ok ? "✓ Matches" : inrExact(Math.abs(Math.round((check.value - check.paid) * 100) / 100))}</b>
+          </div>
+        </div>
+        {!check.ok ? <p className="small mt-2 text-coral">{check.error}</p> : null}
       </div>
       <div className="mt-4 grid grid-cols-1 gap-2 min-[501px]:grid-cols-3">
         <a className={`btn justify-center ${saved ? "" : "pointer-events-none opacity-45"}`} aria-disabled={!saved} href={pdf} target="_blank" rel="noreferrer">

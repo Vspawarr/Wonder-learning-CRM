@@ -430,12 +430,20 @@ describe("purchase orders", () => {
       deliveryDate: addDays(today, 30),
       remarks: ["Add Hindi Swar TB, NB in LKG", ""],
       customise: [true, false, true, true],
-      cheques: [{ mode: "CDC", date: today, amount: 98580 }],
+      // PO value 10 × 2360 = 23,600: the cheques must add up to it (owner, 8 Dec).
+      cheques: [
+        { mode: "CDC", date: today, amount: 13600 },
+        { mode: "PDC", date: addDays(today, 30), amount: 10000 },
+      ],
     };
+    await expect(savePoTemplate(exA, q, { ...details, cheques: [{ mode: "CDC", date: today, amount: 20000 }] })).rejects.toThrow(/must equal the PO value \(₹23,600\): ₹3,600 short/);
+    await expect(savePoTemplate(exA, q, { ...details, cheques: [{ mode: "CDC", date: today, amount: 30000 }] })).rejects.toThrow(/₹6,400 too much/);
+    await expect(savePoTemplate(exA, q, { ...details, kits: [null, null] })).rejects.toThrow(/Enter the number of kits/);
     const poNumber = await savePoTemplate(exA, q, details);
     expect(poNumber).toBe(`PO/${fy.compact}/93`);
     // Saving again keeps the same number.
-    expect(await savePoTemplate(exA, q, { ...details, kits: [10, 30] })).toBe(poNumber);
+    // 10 × 2360 + 30 × 2760 = 106,400.
+    expect(await savePoTemplate(exA, q, { ...details, kits: [10, 30], cheques: [{ mode: "CDC", date: today, amount: 106400 }] })).toBe(poNumber);
     const saved = await db.quotation.findUniqueOrThrow({ where: { id: q } });
     expect(saved.poDetails).toMatchObject({ kits: [10, 30], requisitioner: "Mrs. Manali Jagdale" });
     await expect(savePoTemplate(exB, q, details)).rejects.toThrow(/not found/);

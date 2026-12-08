@@ -151,6 +151,16 @@ client shows a warning (the user may still save). The Excel upload skips same sc
   uploaded files; not exports, templates, backup) as a page is redirected to `/view` (unless `download=1`).
 - **New version reload** (R62, `src/components/version-watch.tsx`, `/api/version`): when a newer version is live,
   the CRM reloads itself once: on coming back to the screen with no pop-up open, or on the next page change.
+- **PO template payments** (R66, `src/lib/po-check.ts`): PO value = Σ kits × quoted rate per kit (as printed on the
+  PO). The advance rows (CDC / PDC / DD / NEFT) must add up to it (difference under ₹1); until then the PO template
+  can't be saved (screen and server), so it can't be previewed, downloaded or sent. Kits must be entered for at least
+  one line. The quotation card shows each kit's quoted rate and, once saved, the PO value.
+- **Leads list** (R66): "All" leaves out leads whose deal became a client (they are under Clients); "Converted" shows
+  them. Same for the leads export.
+- **To-do** (R66): completed and cancelled to-dos are hidden on the calendar and list unless **Show completed** is on.
+- **School logo** (R66): one logo per school, kept on its client and lead (`src/server/school-logo.ts`); uploaded from
+  the client's Documents tab or the PO template window; used on the PO template, the school portal header and the
+  designers.
 - **School portal** (R64, phase A; switch Settings → Features → School portal). Portal logins are `PortalUser` rows
   (kind School login now; Teacher / Parent later), separate from staff `User`s; they sign in at `/portal/login` with
   login ID or mobile + password (provider "portal" in `src/auth.ts`), 5 wrong tries lock 15 minutes, a new / reset

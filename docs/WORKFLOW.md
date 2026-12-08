@@ -420,6 +420,17 @@ Menu → **Operations → Inventory & production** (R54). The production team's 
   damaged, whole kit or one item); **Send replacement** → "What leaves the store" (whole kit or one item).
 - PDF / Excel on each tab. Start with **opening stock** for each item and kit.
 
+## 9h. PO template, quotation value, logo (R66)
+
+- **Send PO template:** enter the kits for each kit; the window shows the quoted rate, kits × rate and the **PO value**.
+  Add the advance cheques (CDC, PDC, DD, NEFT) until the box says **✓ Matches**; only then **Save** works and the PO can
+  be previewed, downloaded and sent.
+- **Quotation cards** show "Quoted: <kit> ₹…/kit" and the PO value once the PO template is saved.
+- **To-do:** completed items disappear; use **Show completed** to see them again.
+- **Leads:** a school that became a client is no longer in the lead list (see Clients, or Leads → Converted).
+- **School logo:** client → Documents → **Upload logo** (or Replace / Remove). It's used on the PO template, the school
+  portal and the designers.
+
 ## 9g. School portal (schools' own login)
 
 **Give a school its login** (Admin / Sales Head): client page → **School portal** tab → tick **School portal on** →
