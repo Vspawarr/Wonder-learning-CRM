@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 8 Dec 2026
 
-- `pending` **Wonder Learning PPT skill** (`.claude/skills/wonderlearning-pptx/`): Claude makes PowerPoint decks in the
+- `d8e4b23` **Wonder Learning PPT skill** (`.claude/skills/wonderlearning-pptx/`): Claude makes PowerPoint decks in the
   brand colours, logo and layouts. Not part of the CRM website. (R65)
 
 ## 5 Dec 2026
