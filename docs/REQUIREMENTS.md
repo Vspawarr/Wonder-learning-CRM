@@ -828,3 +828,11 @@ and will be uploaded. Built in phases; one website and one app, each person sees
 | **C. LMS content** | ⏳ | Content library in the CRM (class → book → lessons: PDFs, videos, activities) matched to the kit bought; progress |
 | **D. School activity** | ⏳ | Homework, announcements, attendance, report cards, quizzes / worksheets, notifications |
 | Before real parents use it | ⏳ | Paid hosting (Vercel Pro, Neon paid), file storage for content (Cloudflare R2 / Vercel Blob; videos on YouTube unlisted / Vimeo), privacy policy and parent consent (DPDP Act 2023) |
+
+## R65. Skill for Wonder Learning colour theme in PPT (8 Dec)
+
+"Create skill for wonderlearning color theme for PPT."
+
+| Change | Status | Notes |
+|---|---|---|
+| **Claude skill "wonderlearning-pptx"** | ✅ | Makes any PowerPoint deck in the brand: Wonder purple, the logo's six puzzle colours (rainbow band, card strips, charts), logo on cover / footer / closing, Office-safe fonts (Century Gothic + Calibri; Quicksand + Figtree optional), company contact on the last slide. Layouts: cover, section, bullets (+ picture), cards, big numbers, two columns, table, chart, thank-you. Kept in `.claude/skills/wonderlearning-pptx/` (used automatically in this project) and sent as `wonderlearning-pptx.skill` to add to the Claude account |

@@ -5,6 +5,11 @@ wonder-learning-crm.vercel.app automatically). Newest first. **Add an entry with
 commit id, what changed in plain words, and the requirement it answers (R… in `REQUIREMENTS.md`).
 `git log --oneline` shows the full list.
 
+## 8 Dec 2026
+
+- `pending` **Wonder Learning PPT skill** (`.claude/skills/wonderlearning-pptx/`): Claude makes PowerPoint decks in the
+  brand colours, logo and layouts. Not part of the CRM website. (R65)
+
 ## 5 Dec 2026
 
 - `accc1b3` **School portal (phase A of school / parent logins).** Schools sign in at /portal (web and app) with a login
