@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 8 Dec 2026
 
-- `pending` **PO template, quotations, to-dos, leads, logo.** PO template shows quoted rates and the PO value and can only
+- `c6b9381` **PO template, quotations, to-dos, leads, logo.** PO template shows quoted rates and the PO value and can only
   be made when the cheques add up to it; quotation cards show the quoted rates and PO value; completed to-dos are hidden
   (Show completed); leads that became clients leave the lead list; school logo upload in the client's Documents. (R66)
 
