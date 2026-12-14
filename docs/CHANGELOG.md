@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 14 Dec 2026
 
-- `pending` **School Payment Ledger PDF in the owner's format, with logo.** A client's ledger PDF now follows the
+- `180470b` **School Payment Ledger PDF in the owner's format, with logo.** A client's ledger PDF now follows the
   owner's Word format (company name, title, To, payments table, Total PO Value / Received / Outstanding, note,
   remarks, signatory) and has the Wonder Learning logo added. Excel unchanged. (R67)
 
