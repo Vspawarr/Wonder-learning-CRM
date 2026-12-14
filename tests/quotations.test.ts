@@ -300,7 +300,7 @@ describe("kits changed per school and hidden transport (R29)", () => {
     expect(s[0]).toEqual({ title: "Class Connect", items: ["Book 1 to 9"], prices: [{ sp: 1792, mrp: 2688 }] });
     expect(s[1].prices).toEqual([{ sp: 60, mrp: 70 }, null]);
     expect(textToSections(sectionsToText(s))).toEqual(s);
-    expect(itemsTotal(s)).toEqual({ sp: 1852, mrp: 2758 });
+    expect(itemsTotal(s)).toEqual({ sp: 1852, mrp: 2758, rb: null });
     // Unpriced lists (the quotation's standard text) stay as before.
     expect(textToSections("## A\nx | y")).toEqual([{ title: "A", items: ["x | y"] }]);
   });
@@ -309,7 +309,7 @@ describe("kits changed per school and hidden transport (R29)", () => {
     const { customDelta, customLabel, customSections } = await import("@/lib/kit-custom");
     const sections = textToSections("## Skill Booster | 2 objects\nShape Kit | 20 | 35\nArt & Craft | 220 | 430");
     const c = { removed: ["Shape Kit"], added: [{ productId: null, name: "Bag", sp: 225, mrp: 300 }] };
-    expect(customDelta(sections, c)).toEqual({ sp: 205, mrp: 265 });
+    expect(customDelta(sections, c)).toEqual({ sp: 205, mrp: 265, rb: 0 });
     expect(customLabel("Nursery Focus Kit", c)).toBe("Nursery Focus Kit (without Shape Kit; with Bag)");
     expect(customSections(sections, c)).toEqual([
       { title: "Skill Booster", items: ["Art & Craft"], prices: [{ sp: 220, mrp: 430 }] },
@@ -323,20 +323,22 @@ describe("kits changed per school and hidden transport (R29)", () => {
         code: "KT1",
         name: "Test Kit",
         type: "MATERIAL",
-        price: 300,
-        mrp: 500,
-        contents: [{ title: "G", items: ["A", "B"], prices: [{ sp: 100, mrp: 200 }, { sp: 200, mrp: 300 }] }],
+        price: 100,
+        mrp: 200,
+        // R68: B is an optional add-on, ticked for this school.
+        contents: [{ title: "G", items: ["A", "B"], prices: [{ sp: 100, mrp: 200 }, { sp: 200, mrp: 300 }], optional: [false, true] }],
       },
     });
-    const custom = { removed: ["A"], added: [{ productId: null, name: "Bag", sp: 225, mrp: 300 }] };
+    const custom = { removed: [], added: [{ productId: null, name: "B", sp: 200, mrp: 300, rb: null, fromKit: true }] };
     const id = await createQuotation(
       exA,
       oppId,
-      quote({ items: [{ productId: kit.id, description: "Test Kit (without A; with Bag)", mrp: 600, price: 425, transport: "75", kit: custom }] }),
+      quote({ items: [{ productId: kit.id, description: "Test Kit (with B)", mrp: 600, price: 425, transport: "75", kit: custom }] }),
     );
     const row = await db.quotationItem.findFirstOrThrow({ where: { quotationId: id } });
     expect([Number(row.price), Number(row.transport)]).toEqual([500, 75]);
     expect(row.kit).toEqual(custom);
+    expect(Number(row.mrp)).toBe(500); // MRP from the price list, not the typed 600
 
     const { quotationForEdit } = await import("@/server/quotation/service");
     const edit = await quotationForEdit(exA, id);
@@ -347,7 +349,7 @@ describe("kits changed per school and hidden transport (R29)", () => {
     const copied = await db.quotationItem.findFirstOrThrow({ where: { quotationId: copy } });
     expect([Number(copied.price), Number(copied.transport)]).toEqual([500, 75]);
 
-    // The checklist sent with the PO leaves out A and lists the added Bag.
+    // The checklist sent with the PO lists A and the ticked add-on B.
     const { checklistForQuotation } = await import("@/server/products/checklist");
     const pdf = await checklistForQuotation(id);
     expect(pdf?.subarray(0, 4).toString()).toBe("%PDF");
@@ -370,7 +372,7 @@ describe("kits changed per school and hidden transport (R29)", () => {
     expect(mod("K02", "Home Connect")).toEqual([430, 780]);
     expect(mod("K04", "Essential Kit")).toEqual([640, 1050]);
     expect(OTHER_BOOKS).toHaveLength(10);
-    expect(CATALOGUE).toHaveLength(14);
+    expect(CATALOGUE).toHaveLength(24); // 4 kits, 10 other books, 10 support services (R68)
     expect(CATALOGUE.filter((p) => p.price === null).map((p) => p.code)).toEqual(OTHER_BOOKS.map((_, i) => `O${String(i + 1).padStart(2, "0")}`));
   });
 });

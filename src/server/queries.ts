@@ -80,7 +80,10 @@ export type ProductOption = {
   mrp: number | null;
   id: string;
   name: string;
+  /** Selling price (where quotations start). */
   price: number | null;
+  /** R68: rock-bottom price; staff only, never printed. */
+  floor: number | null;
   active: boolean;
   category: string | null;
   /** Kit groups (with item prices where known); null for optional items and services. */
@@ -95,6 +98,7 @@ export async function productOptions(): Promise<ProductOption[]> {
     name: p.name,
     price: p.price === null ? null : Number(p.price),
     mrp: p.mrp === null ? null : Number(p.mrp),
+    floor: p.floorPrice === null ? null : Number(p.floorPrice),
     active: p.active,
     category: p.category,
     contents: Array.isArray(p.contents) && p.contents.length ? (p.contents as KitSection[]) : null,

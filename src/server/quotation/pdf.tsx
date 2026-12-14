@@ -26,6 +26,8 @@ export type QuotationPdfData = {
   kits?: { name: string; color: string | null; contents: KitSection[] }[];
   /** R49: the other quoted lines (not kits), listed after the kits. */
   others?: string[];
+  /** R68: support services ticked for the school: printed with their MRP, price "Nil". */
+  services?: { name: string; mrp: number }[];
 };
 
 const PURPLE = "#6C2D91";
@@ -158,14 +160,15 @@ function KitColumn({ sections, right, compact }: { sections: KitSection[]; right
 
 type KitBlock =
   | { kind: "kit"; name: string; color: string | null; left: KitSection[]; right: KitSection[] }
-  | { kind: "others"; items: string[] };
+  | { kind: "others"; items: string[] }
+  | { kind: "services"; items: string[] };
 
 // Rough heights in points, enough to keep each kit whole on a page.
 const groupH = (g: KitSection) => 29 + g.items.length * 15.5;
 const PAGE_ROOM = 590;
 
 /** Each quoted kit split into two balanced columns, packed onto as many page-2 pages as needed. */
-export function kitPages(kits: NonNullable<QuotationPdfData["kits"]>, others: string[]): KitBlock[][] {
+export function kitPages(kits: NonNullable<QuotationPdfData["kits"]>, others: string[], services: string[] = []): KitBlock[][] {
   const blocks: { b: KitBlock; h: number }[] = kits.map((k) => {
     const total = k.contents.reduce((t, g) => t + groupH(g), 0);
     const left: KitSection[] = [];
@@ -180,6 +183,7 @@ export function kitPages(kits: NonNullable<QuotationPdfData["kits"]>, others: st
     return { b: { kind: "kit", name: k.name, color: k.color, left, right }, h: 44 + Math.max(lh, total - lh) };
   });
   if (others.length) blocks.push({ b: { kind: "others", items: others }, h: 37 + others.length * 15.5 });
+  if (services.length) blocks.push({ b: { kind: "services", items: services }, h: 37 + services.length * 15.5 });
   const pages: KitBlock[][] = [];
   let room = 0;
   for (const { b, h } of blocks) {
@@ -247,6 +251,20 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
               </Text>
             </View>
           ))}
+          {d.services?.length ? (
+            <View style={[s.tr, s.trHead]} wrap={false}>
+              <Text style={s.cNo} />
+              <Text style={[s.cDesc, s.bold, { width: 417 }]}>Support &amp; Services (complimentary)</Text>
+            </View>
+          ) : null}
+          {(d.services ?? []).map((sv, i) => (
+            <View key={`s${i}`} style={(d.items.length + i) % 2 ? [s.tr, s.trAlt] : s.tr} wrap={false}>
+              <Text style={s.cNo}>{d.items.length + i + 1}</Text>
+              <Text style={s.cDesc}>{sv.name}</Text>
+              <Text style={s.cMrp}>{sv.mrp ? <Money n={sv.mrp} /> : "—"}</Text>
+              <Text style={s.cPrice}>Nil</Text>
+            </View>
+          ))}
         </View>
 
         <View style={s.termsBox} wrap={false}>
@@ -267,8 +285,8 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
       </Page>
 
       {/* Page 2 — only what is quoted (R49), else the Settings text */}
-      {d.kits?.length || d.others?.length ? (
-        kitPages(d.kits ?? [], d.others ?? []).map((pg, i) => (
+      {d.kits?.length || d.others?.length || d.services?.length ? (
+        kitPages(d.kits ?? [], d.others ?? [], (d.services ?? []).map((x) => x.name)).map((pg, i) => (
           <Page key={i} size="LETTER" style={s.pagePlain}>
             <Header title={"KIT COMPONENTS\n&\nSERVICES"} align="center" />
             <View style={{ marginTop: 12 }}>
@@ -283,7 +301,10 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
                   </View>
                 ) : (
                   <View key={j} style={[s.kitCols, { marginTop: 8 }]} wrap={false}>
-                    <KitColumn sections={[{ title: d.kits?.length ? "Also quoted" : "Quoted items", items: b.items }]} compact />
+                    <KitColumn
+                      sections={[{ title: b.kind === "services" ? "Support & Services" : d.kits?.length ? "Also quoted" : "Quoted items", items: b.items }]}
+                      compact
+                    />
                   </View>
                 ),
               )}

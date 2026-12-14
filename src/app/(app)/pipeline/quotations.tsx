@@ -24,7 +24,8 @@ import {
 import { fmtDate, istDate, todayIST } from "@/lib/dates";
 import { inrExact } from "@/lib/format";
 import { poPaymentCheck } from "@/lib/po-check";
-import { customDelta, customLabel, isCustomised, type KitCustom } from "@/lib/kit-custom";
+import { customLabel, isCustomised, linePricing, optionalItems, type KitAdd, type KitCustom } from "@/lib/kit-custom";
+import { isSupportService } from "@/lib/kits";
 import type { ProductOption, QuoteSummary } from "@/server/queries";
 import type { QuoteParent } from "@/server/quotation/service";
 import { WHATSAPP_DONE, useWhatsAppPdf } from "@/components/whatsapp-share";
@@ -58,6 +59,8 @@ type Draft = {
   schoolName: string;
   address: string;
   items: Line[];
+  /** R68: ids of the support services ticked for this school. */
+  services: string[];
 };
 
 const VIA: Record<string, string> = {
@@ -104,6 +107,7 @@ export function QuotationsPanel({
             schoolName: d.schoolName,
             address: d.address,
             items: d.items,
+            services: d.services,
           },
         }),
     });
@@ -269,7 +273,7 @@ function QuotationEditor({
   me: { name: string };
   onClose: () => void;
 }) {
-  const [d, setD] = useState<Draft>(initial);
+  const [d, setD] = useState<Draft>({ ...initial, services: initial.services ?? [] });
   const [add, setAdd] = useState("");
   const { pending, run } = useAction();
   const setItem = (i: number, patch: Partial<Line>) =>
@@ -277,26 +281,30 @@ function QuotationEditor({
       ...d,
       items: d.items.map((x, j) => (j === i ? { ...x, ...patch } : x)),
     });
-  const addable = products.filter((p) => p.active);
+  const services = products.filter((p) => p.active && isSupportService(p));
+  const addable = products.filter((p) => p.active && !isSupportService(p));
   const byId = new Map(products.map((p) => [p.id, p]));
-  // Optional items that can go into a kit: priced products that aren't kits themselves.
+  // Add-on products that can go into a kit: priced products that aren't kits or services.
   const extras = addable.filter((p) => !p.contents && p.price != null);
   const [openKit, setOpenKit] = useState<number | null>(null);
+  const pricing = (it: Line) => {
+    const p = it.productId ? byId.get(it.productId) : undefined;
+    return p ? linePricing(p, it.kit) : null;
+  };
 
-  /** Changing a kit's items moves its MRP and price by those items' prices (a hand-typed price keeps its difference). */
+  /** R68: ticking add-ons moves the MRP (fixed) and the selling price by the items' prices (a changed price keeps its difference). */
   const changeKit = (i: number, next: KitCustom) => {
     const it = d.items[i];
     const p = it.productId ? byId.get(it.productId) : undefined;
     if (!p) return;
-    const sections = p.contents ?? [];
-    const before = customDelta(sections, it.kit);
-    const after = customDelta(sections, next);
-    const adj = (v: string, k: "sp" | "mrp") =>
-      v.trim() === "" || !Number.isFinite(Number(v)) ? v : String(Math.round((Number(v) - before[k] + after[k]) * 100) / 100);
+    const before = linePricing(p, it.kit);
+    const after = linePricing(p, next);
+    const price =
+      it.price.trim() === "" || !Number.isFinite(Number(it.price)) ? it.price : String(Math.round((Number(it.price) - (before.sp ?? 0) + (after.sp ?? 0)) * 100) / 100);
     setItem(i, {
       kit: isCustomised(next) ? next : null,
-      price: adj(it.price, "sp"),
-      mrp: adj(it.mrp, "mrp"),
+      price,
+      mrp: after.mrp == null ? it.mrp : String(after.mrp),
       // Keep the line text in step unless someone has rewritten it.
       description: it.description === customLabel(p.name, it.kit) ? customLabel(p.name, next) : it.description,
     });
@@ -311,7 +319,7 @@ function QuotationEditor({
   return (
     <Modal
       title={id ? "Edit quotation" : "Create quotation"}
-      sub={`${sent ? "This quotation was already sent: it keeps its number; after saving, send it again so the school has the latest. " : ""}Prepared by ${me.name}. MRP and price fill in from Settings → Products and can be changed. Transport is added into the price and never printed.`}
+      sub={`${sent ? "This quotation was already sent: it keeps its number; after saving, send it again so the school has the latest. " : ""}Prepared by ${me.name}. MRP is fixed (Settings → Products); the selling price can be changed but not below the rock-bottom price, which the school never sees. Transport is added into the price and never printed.`}
       wide
       onClose={onClose}
       footer={
@@ -357,8 +365,8 @@ function QuotationEditor({
         <div className="small hidden grid-cols-[28px_minmax(0,1fr)_120px_120px_70px] gap-2 px-1 font-semibold text-ink3 min-[701px]:grid">
           <span>No.</span>
           <span>Description</span>
-          <span>MRP (₹)</span>
-          <span>Price (₹)</span>
+          <span>MRP (₹, fixed)</span>
+          <span>Selling price (₹)</span>
           <span />
         </div>
         {d.items.map((it, i) => (
@@ -373,17 +381,23 @@ function QuotationEditor({
               value={it.description}
               onChange={(e) => setItem(i, { description: e.target.value })}
             />
+            {pricing(it)?.mrp != null ? (
+              <div className="in flex items-center justify-end bg-surf2 text-ink2" aria-label={`MRP, line ${i + 1}`} title="MRP is set in Settings → Products">
+                {it.mrp}
+              </div>
+            ) : (
+              <input
+                className="in text-right"
+                aria-label={`MRP, line ${i + 1}`}
+                inputMode="decimal"
+                placeholder="MRP"
+                value={it.mrp}
+                onChange={(e) => setItem(i, { mrp: e.target.value })}
+              />
+            )}
             <input
-              className="in text-right"
-              aria-label={`MRP, line ${i + 1}`}
-              inputMode="decimal"
-              placeholder="MRP"
-              value={it.mrp}
-              onChange={(e) => setItem(i, { mrp: e.target.value })}
-            />
-            <input
-              className="in text-right"
-              aria-label={`Price, line ${i + 1}`}
+              className={`in text-right ${belowFloor(it, pricing(it)?.floor) ? "border-coral" : ""}`}
+              aria-label={`Selling price, line ${i + 1}`}
               inputMode="decimal"
               placeholder="Price"
               value={it.price}
@@ -399,6 +413,7 @@ function QuotationEditor({
             <LineExtras
               n={i + 1}
               line={it}
+              floor={pricing(it)?.floor ?? null}
               product={it.productId ? byId.get(it.productId) : undefined}
               extras={extras}
               open={openKit === i}
@@ -419,12 +434,13 @@ function QuotationEditor({
           disabled={!add}
           onClick={() => {
             const p = products.find((x) => x.id === add)!;
+            const start = linePricing(p, null);
             setD({
               ...d,
               // Prefill from the price list (Settings → Products); both stay editable.
               items: [
                 ...d.items,
-                { productId: p.id, description: p.name, mrp: p.mrp == null ? "" : String(p.mrp), price: p.price == null ? "" : String(p.price), transport: "", kit: null },
+                { productId: p.id, description: p.name, mrp: start.mrp == null ? "" : String(start.mrp), price: start.sp == null ? "" : String(start.sp), transport: "", kit: null },
               ],
             });
             setAdd("");
@@ -437,16 +453,51 @@ function QuotationEditor({
         Products come from Settings → Products. The description can be edited for this quotation. Add transport on the line(s) you choose: the
         school only sees the total price.
       </p>
+
+      {services.length ? (
+        <>
+          <h3 className="mt-4">Support services</h3>
+          <p className="small muted">Same for every class. Tick what this school gets (depends on how much it orders). They print with their MRP and price &quot;Nil&quot;.</p>
+          <div className="mt-2 grid grid-cols-1 gap-x-6 min-[701px]:grid-cols-2">
+            {services.map((sv) => {
+              const on = d.services.includes(sv.id);
+              return (
+                <label key={sv.id} className="flex min-h-[38px] items-center gap-2 border-b border-line py-1">
+                  <input
+                    type="checkbox"
+                    className="h-[18px] w-[18px] shrink-0"
+                    checked={on}
+                    onChange={(e) => setD({ ...d, services: e.target.checked ? [...d.services, sv.id] : d.services.filter((x) => x !== sv.id) })}
+                  />
+                  <span className="min-w-0 flex-1">{sv.name}</span>
+                  <span className="small muted whitespace-nowrap">{sv.mrp ? `MRP ${rs(sv.mrp)} · Nil` : "Nil"}</span>
+                </label>
+              );
+            })}
+          </div>
+          <div className="mt-2 flex gap-2">
+            <button className="btn sm" onClick={() => setD({ ...d, services: services.map((x) => x.id) })}>
+              Tick all
+            </button>
+            <button className="btn sm ghost" onClick={() => setD({ ...d, services: [] })}>
+              Clear
+            </button>
+          </div>
+        </>
+      ) : null}
     </Modal>
   );
 }
 
 const rs = (n: number) => `₹${(Math.round(n * 100) / 100).toLocaleString("en-IN")}`;
+const belowFloor = (it: Line, floor: number | null | undefined) =>
+  floor != null && it.price.trim() !== "" && Number.isFinite(Number(it.price)) && Number(it.price) < floor - 0.005;
 
 /** Under each quotation line: the hidden transport, and for kits, taking items out / adding optional items. */
 function LineExtras({
   n,
   line,
+  floor,
   product,
   extras,
   open,
@@ -456,6 +507,8 @@ function LineExtras({
 }: {
   n: number;
   line: Line;
+  /** R68: rock-bottom price for this line (staff only). */
+  floor: number | null;
   product: ProductOption | undefined;
   extras: ProductOption[];
   open: boolean;
@@ -469,10 +522,14 @@ function LineExtras({
   const price = Number(line.price);
   const transport = Number(line.transport || 0);
   const shown = line.price.trim() !== "" && Number.isFinite(price) && Number.isFinite(transport) ? price + transport : null;
-  const changes = [kit.removed.length ? `${kit.removed.length} taken out` : "", kit.added.length ? `${kit.added.length} added` : ""].filter(Boolean).join(", ");
+  const changes = kit.added.length ? `${kit.added.length} add-on${kit.added.length === 1 ? "" : "s"}` : "";
   const groups = [...new Set(extras.map((p) => p.category ?? "Other"))];
-  const toggleItem = (name: string, keep: boolean) =>
-    onKit({ ...kit, removed: keep ? kit.removed.filter((x) => x !== name) : [...kit.removed, name] });
+  const optional = new Map(optionalItems(sections ?? []).map((a) => [a.name, a]));
+  const ticked = new Set(kit.added.filter((a) => a.fromKit).map((a) => a.name));
+  const others = kit.added.filter((a) => !a.fromKit);
+  const toggleOptional = (a: KitAdd, on: boolean) =>
+    onKit({ removed: [], added: on ? [...kit.added, a] : kit.added.filter((x) => !(x.fromKit && x.name === a.name)) });
+  const low = belowFloor(line, floor);
 
   return (
     <div className="col-span-2 flex flex-col gap-2 min-[701px]:col-span-5 min-[701px]:mb-1 min-[701px]:pl-[36px]">
@@ -489,26 +546,41 @@ function LineExtras({
           />
         </label>
         {shown != null && transport > 0 ? <span className="small muted">School sees {rs(shown)} per kit</span> : null}
+        {floor != null ? (
+          <span className={`small ${low ? "font-semibold text-coral" : "muted"}`} title="Staff only: never printed or shown to the school">
+            Rock bottom {rs(floor)}
+            {low ? " · selling price is below it" : ""}
+          </span>
+        ) : null}
         {sections ? (
           <button className="btn sm" aria-expanded={open} onClick={onToggle}>
-            <Icon name="box" size={14} /> Change kit items{changes ? ` · ${changes}` : ""}
+            <Icon name="box" size={14} /> Kit items & add-ons{changes ? ` · ${changes}` : ""}
           </button>
         ) : null}
       </div>
       {sections && open ? (
         <div className="rounded-lg border border-line bg-surf2 p-3">
-          <p className="small muted">Untick an item to take it out of this school&apos;s kit; add optional items below. MRP and price change by the item&apos;s price.</p>
+          <p className="small muted">Compulsory items are always in the kit. Tick the optional add-ons this school wants; MRP and selling price go up by their prices.</p>
           <div className="mt-2 grid grid-cols-1 gap-x-6 min-[701px]:grid-cols-2">
             {sections.map((g, gi) => (
               <div key={gi} className="mt-1">
                 <div className="small font-semibold">{g.title.split(" | ")[0]}</div>
                 {g.items.map((item, ii) => {
                   const p = g.prices?.[ii];
-                  const keep = !kit.removed.includes(item);
+                  const opt = optional.get(item);
+                  const on = opt ? ticked.has(item) : true;
                   return (
                     <label key={ii} className="flex min-h-[34px] items-center gap-2 border-b border-line py-1 last:border-0">
-                      <input type="checkbox" className="h-[18px] w-[18px] shrink-0" checked={keep} onChange={(e) => toggleItem(item, e.target.checked)} />
-                      <span className={`min-w-0 flex-1 ${keep ? "" : "faint line-through"}`}>{item}</span>
+                      <input
+                        type="checkbox"
+                        className="h-[18px] w-[18px] shrink-0"
+                        checked={on}
+                        disabled={!opt}
+                        onChange={(e) => opt && toggleOptional(opt, e.target.checked)}
+                      />
+                      <span className={`min-w-0 flex-1 ${on ? "" : "text-ink3"}`}>
+                        {item} <span className="small text-ink3">({opt ? "optional" : "compulsory"})</span>
+                      </span>
                       <span className="small muted whitespace-nowrap">{p ? rs(p.sp) : "no price"}</span>
                     </label>
                   );
@@ -516,13 +588,13 @@ function LineExtras({
               </div>
             ))}
           </div>
-          <div className="mt-3 small font-semibold">Optional items added</div>
-          {kit.added.length ? (
-            kit.added.map((a, ai) => (
+          <div className="mt-3 small font-semibold">Other add-on products</div>
+          {others.length ? (
+            others.map((a, ai) => (
               <div key={ai} className="flex min-h-[34px] items-center gap-2 border-b border-line py-1 last:border-0">
                 <span className="min-w-0 flex-1">{a.name}</span>
                 <span className="small muted whitespace-nowrap">{rs(a.sp)}</span>
-                <button className="btn ghost sm px-1" aria-label={`Take ${a.name} out`} onClick={() => onKit({ ...kit, added: kit.added.filter((_, j) => j !== ai) })}>
+                <button className="btn ghost sm px-1" aria-label={`Take ${a.name} out`} onClick={() => onKit({ removed: [], added: kit.added.filter((x) => x !== a) })}>
                   <Icon name="x" size={14} />
                 </button>
               </div>
@@ -532,7 +604,7 @@ function LineExtras({
           )}
           <div className="mt-2 flex gap-2">
             <select className="sel" aria-label={`Optional item for line ${n}`} value={pick} onChange={(e) => setPick(e.target.value)}>
-              <option value="">Choose an optional item…</option>
+              <option value="">Choose an add-on product…</option>
               {groups.map((g) => (
                 <optgroup key={g} label={g}>
                   {extras
@@ -550,7 +622,7 @@ function LineExtras({
               disabled={!pick}
               onClick={() => {
                 const p = extras.find((x) => x.id === pick)!;
-                onKit({ ...kit, added: [...kit.added, { productId: p.id, name: p.name, sp: p.price!, mrp: p.mrp ?? 0 }] });
+                onKit({ removed: [], added: [...kit.added, { productId: p.id, name: p.name, sp: p.price!, mrp: p.mrp ?? 0, rb: p.floor }] });
                 setPick("");
               }}
             >

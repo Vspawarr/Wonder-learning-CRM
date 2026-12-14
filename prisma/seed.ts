@@ -5,7 +5,7 @@ import "dotenv/config";
 import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
-import { CATALOGUE } from "../src/lib/kits";
+import { CATALOGUE, SUPPORT_SERVICE_CATEGORY } from "../src/lib/kits";
 import { INITIAL_USERS } from "./seed-users";
 
 const prisma = new PrismaClient({
@@ -22,7 +22,7 @@ async function seedProducts() {
     await prisma.product.upsert({
       where: { code: p.code },
       update: {}, // never overwrite prices or edits made in the app
-      create: { ...p, contents: p.contents ?? undefined, type: "MATERIAL", sortOrder: i + 1 },
+      create: { ...p, contents: p.contents ?? undefined, type: p.category === SUPPORT_SERVICE_CATEGORY ? "SERVICE" : "MATERIAL", sortOrder: i + 1 },
     });
   }
   console.log(`Products: ${CATALOGUE.length} ensured`);

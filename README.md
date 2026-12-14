@@ -89,7 +89,7 @@ action goes through it.
 - R48: WhatsApp for proforma / challan / credit note: `src/components/send-doc.tsx`, signed public links `src/server/share-links.ts` + route `src/app/d/[token]/`. PO checklist ticks: `poPages` / `poTemplateKits` in `src/server/finance/po.ts`, `PoChecklistPicker` in `pipeline/quotations.tsx`. City delete: `deleteCity` in `src/server/settings.ts`; auto-add on upload: `ensureCity` in `src/server/locations.ts`.
 - `src/server/school.ts`: one school's details kept the same on lead, opportunities, client and draft quotations (`syncSchool`, `editSchool`); form in `src/components/school-details.tsx`.
 - `src/server/year.ts` + `src/app/year/`: the financial year chosen after login (cookie `wl_fy`, "2026" or "all"); pages pass `selectedRange()` into the list queries (`leadsInYear`, `oppsInYear`, `clientsList` year standing, `outstandingList`), exports get it as `?fy=`.
-- `src/lib/kit-custom.ts` — a kit changed per quotation (items out, optional items in) and its price/label/checklist; `src/lib/quotation-text.ts` reads kit contents with item prices. Quotation lines keep a hidden `transport` inside the price.
+- `src/lib/kit-custom.ts` — a kit per quotation (compulsory items, ticked optional add-ons, R68 `linePricing`: fixed MRP, selling, rock bottom) and its price/label/checklist; support services in `src/lib/kits.ts` (`SUPPORT_SERVICE_CATEGORY`); `src/lib/quotation-text.ts` reads kit contents with item prices. Quotation lines keep a hidden `transport` inside the price.
 - `src/app/(app)/tasks/calendar.tsx` + `src/lib/calendar.ts` — the To-do calendar (month / week).
 - `docs/PRICING.md` — the client's price list as loaded and the open questions about it.
 

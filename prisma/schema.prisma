@@ -47,8 +47,8 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  passwordResets PasswordReset[]
-  portalUsersMade PortalUser[] @relation("PortalUserCreatedBy")
+  passwordResets  PasswordReset[]
+  portalUsersMade PortalUser[]     @relation("PortalUserCreatedBy")
   supportAnswered SupportRequest[] @relation("SupportAnsweredBy")
 
   leadsAssigned      Lead[]                   @relation("LeadAssignedTo")
@@ -106,23 +106,25 @@ enum ProductType {
 }
 
 model Product {
-  id        String      @id @default(cuid())
-  code      String      @unique // P01, P02 … (M01 … for printed material in Phase 3)
-  name      String
-  type      ProductType
-  category  String?
-  price     Decimal?    @db.Decimal(12, 2) // school price (SP), null until real pricing is entered
+  id         String      @id @default(cuid())
+  code       String      @unique // P01, P02 … (M01 … for printed material in Phase 3)
+  name       String
+  type       ProductType
+  category   String?
+  price      Decimal?    @db.Decimal(12, 2) // school price (SP), null until real pricing is entered
   /// Printed MRP from the client's price list; fills the MRP column on quotations.
-  mrp       Decimal?    @db.Decimal(12, 2)
-  gstRate   Decimal?    @db.Decimal(5, 2) // percent, e.g. 18.00
-  active    Boolean     @default(true)
-  sortOrder Int         @default(0)
+  mrp        Decimal?    @db.Decimal(12, 2)
+  /// R68: rock-bottom price: the lowest selling price a quotation may go to. Staff only, never printed.
+  floorPrice Decimal?    @db.Decimal(12, 2)
+  gstRate    Decimal?    @db.Decimal(5, 2) // percent, e.g. 18.00
+  active     Boolean     @default(true)
+  sortOrder  Int         @default(0)
   /// What's inside a kit: [{ title, items }] as on the client's checklist ("Common Kit | 19 objects" …).
-  contents  Json?
+  contents   Json?
   /// Heading colour on the kit checklist PDF, e.g. "#F08A1C".
-  color     String?
-  createdAt DateTime    @default(now())
-  updatedAt DateTime    @updatedAt
+  color      String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
 
   leadInterests    LeadInterest[]
   opportunityItems OpportunityItem[]
@@ -530,6 +532,9 @@ model Quotation {
   /// What the PO template prints besides the quotation: kits, requisitioner, delivery date, remarks,
   /// customisation and the cheque plan (see src/server/finance/po.ts → PoDetails).
   poDetails Json?
+
+  /// R68: support services ticked for this school: [{ productId, name, mrp }]. Printed with their MRP and price "Nil".
+  services Json?
 
   /// R50: the school's own PO received against this quotation ("Convert to PO" → upload received PO).
   /// Only quotations with a received PO are offered when making a sales order.
@@ -1399,21 +1404,21 @@ model ProductionLine {
 /// R63: each automatic WhatsApp payment reminder per invoice and schedule date (3 days before due, due date, every
 /// 7 days overdue), so the same reminder is never sent twice; failed ones are tried again on the next run.
 model PaymentReminder {
-  id           String          @id @default(cuid())
+  id           String         @id @default(cuid())
   invoiceId    String
-  invoice      Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice      Invoice        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   clientId     String
-  client       Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  client       Client         @relation(fields: [clientId], references: [id], onDelete: Cascade)
   /// The schedule date this reminder is for (IST date).
-  scheduledFor DateTime        @db.Date
+  scheduledFor DateTime       @db.Date
   status       ReminderStatus
   to           String
   /// WhatsApp's message id when sent; the error text when not.
   messageId    String?
   error        String?
-  attempts     Int             @default(1)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  attempts     Int            @default(1)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
   @@unique([invoiceId, scheduledFor])
   @@index([clientId, createdAt])

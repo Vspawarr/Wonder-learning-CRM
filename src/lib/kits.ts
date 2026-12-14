@@ -117,6 +117,31 @@ export const OTHER_BOOKS = [
 ];
 export const OTHER_BOOKS_CATEGORY = "Optional – Other Book & Note Book";
 
+/**
+ * R68: support services, the same for every class, ticked per school on a quotation. They have an MRP
+ * (filled in Settings → Products) but their selling price is always nil (free). The list is the
+ * quotation template's "Support & Services" (migration 20261214083319_rock_bottom_services).
+ */
+export const SUPPORT_SERVICE_CATEGORY = "Support service";
+export const SUPPORT_SERVICES = [
+  "DTP (Daily Teaching Plan- Soft Copy)",
+  "Monthly & Weekly lesson plans- Printed Copy",
+  "Teachers Manual",
+  "Teachers Training- 1 (Cumulative)",
+  "Audit/Observation visits- 1",
+  "Continuous academic support over call/video",
+  "Digital Library",
+  "ERP System",
+  "Parent App.",
+  "Teachers App.",
+];
+export const isSupportService = (p: { category: string | null }) => p.category === SUPPORT_SERVICE_CATEGORY;
+
+/** R68: a class kit (items in groups), an add-on item, or a support service (MRP only, selling price nil). */
+export type Kind = "kit" | "item" | "service";
+export const kindOf = (p: { contents: unknown[] | null; category: string | null }): Kind =>
+  p.contents?.length ? "kit" : isSupportService(p) ? "service" : "item";
+
 /** A priced kit's groups with each item's price, as stored in Product.contents. */
 export const kitSections = (k: { groups: PricedGroup[] }): KitSection[] =>
   k.groups.map((g) => ({ title: g.title, items: g.items.map((i) => i.name), prices: g.items.map((i) => ({ sp: i.sp, mrp: i.mrp })) }));
@@ -129,6 +154,16 @@ export const CATALOGUE: CatalogueProduct[] = [
     name,
     category: OTHER_BOOKS_CATEGORY,
     price: null,
+    mrp: null,
+    gstRate: 0,
+    color: null,
+    contents: null,
+  })),
+  ...SUPPORT_SERVICES.map((name, i) => ({
+    code: `S${String(i + 1).padStart(2, "0")}`,
+    name,
+    category: SUPPORT_SERVICE_CATEGORY,
+    price: 0,
     mrp: null,
     gstRate: 0,
     color: null,

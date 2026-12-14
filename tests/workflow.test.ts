@@ -320,12 +320,13 @@ describe("clients", () => {
 });
 
 describe("products", () => {
-  it("the sales head can set prices; managers cannot", async () => {
+  it("only Directors and Admins set prices (R68); the sales head and managers cannot", async () => {
     const p = await makeProduct("Parent Workshop");
     const data = { name: "Parent Workshop", price: 12000, gstRate: 18, active: true };
-    await expect(saveProduct(mgr, p.id, data)).rejects.toThrow(/Sales Head/);
-    await expect(saveProduct(exA, p.id, data)).rejects.toThrow(/Sales Head/);
-    await saveProduct(head, p.id, data);
+    await expect(saveProduct(mgr, p.id, data)).rejects.toThrow(/Director or Admin/);
+    await expect(saveProduct(exA, p.id, data)).rejects.toThrow(/Director or Admin/);
+    await expect(saveProduct(head, p.id, data)).rejects.toThrow(/Director or Admin/);
+    await saveProduct(admin, p.id, data);
     expect(Number((await db.product.findUniqueOrThrow({ where: { id: p.id } })).price)).toBe(12000);
   });
 
@@ -333,7 +334,7 @@ describe("products", () => {
     const { deleteProduct } = await import("@/server/settings");
     const p = await makeProduct("Old Kit");
     const leadId = await createLead(exA, leadData(exA.id, { interests: [p.id] }));
-    await expect(deleteProduct(mgr, p.id)).rejects.toThrow(/Sales Head/);
+    await expect(deleteProduct(mgr, p.id)).rejects.toThrow(/Director or Admin/);
     await deleteProduct(admin, p.id);
     expect(await db.product.count({ where: { id: p.id } })).toBe(0);
     expect(await db.lead.count({ where: { id: leadId } })).toBe(1);

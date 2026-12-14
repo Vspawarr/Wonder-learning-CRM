@@ -71,7 +71,7 @@ Targets, Features, Project documents). At the bottom: **Download app**, change p
 | Role | Sees | Can also |
 |---|---|---|
 | **Director**, **Admin** | Everyone's leads, deals, clients, money | All settings, users, products, money corrections |
-| **Sales Head** | Everyone's | Products & prices, targets, money corrections, give work to anyone in sales |
+| **Sales Head** | Everyone's | Targets, money corrections, give work to anyone in sales (sees products and prices; only Director / Admin change them, R68) |
 | **Sales Manager**, **Sales Executive** | **Only their own** leads, deals, clients and to-dos | — |
 | **Production** | Only **Inventory & production** | Start / finish production orders, adjust stock |
 
@@ -128,16 +128,22 @@ same buttons everywhere.
 
 ### Making one: **Create quotation**
 1. Check **To**, **Date**, **Validity (days)**, **School name**, **Address**.
-2. **Choose a product to add… → Add.** MRP and price fill in from Settings → Products (you can change them).
+2. **Choose a product to add… → Add.** MRP and selling price fill in from Settings → Products (R68).
 3. For each line:
    - **Description**: what the school sees (editable).
-   - **MRP (₹)** and **Price (₹)** per kit.
+   - **MRP (₹, fixed)**: from Settings → Products; only the Director / Admin change it there.
+   - **Selling price (₹)** per kit: starts at the Admin's price; you can lower or raise it, but **not below the
+     rock-bottom price** shown under the line ("Rock bottom ₹…", red when below). Rock bottom is for staff only:
+     it is never printed or shown to the school.
    - **Transport / kit (hidden)**: transport for this school's location, per kit. It is **added into the price**
      and **never printed** anywhere: the school only sees the total ("School sees ₹2,934 per kit"). Put it on
      whichever line(s) you choose.
-   - **Change kit items** (kits only): **untick** items to take them out (price and MRP go down by that item's
-     price) and **add optional items** (Bag, Diary, Hindi books…; price goes up). The description updates by
-     itself, e.g. "Nursery Kit (without Shape kit; with HINDI -Swar)".
+   - **Kit items & add-ons** (kits only): **compulsory** items are always in the kit (ticked, can't be taken out);
+     **optional** items start unticked: tick the ones the school wants (MRP, selling and rock-bottom price go up by
+     their prices). **Other add-on products** (Hindi books…) can be added too. The description updates by itself,
+     e.g. "LKG Kit (with Memory Album)".
+4. **Support services** (same for every class): tick what this school gets, depending on how much it orders
+   (**Tick all** / **Clear**). They print with their MRP and price **Nil**.
    - **Remove**: drops the line.
 4. **Create draft.** Drafts can be **Edit**ed or **Delete**d.
 
@@ -540,7 +546,7 @@ decisions; PDF / Excel. Switch: Settings → Features → "Lead / client transfe
 | Page | What it's for |
 |---|---|
 | **Users** | **Add user** (name, email, mobile, role, password), **Edit** (role, active; type a new password to reset it), **Hand over work** (move a leaving person's open leads, deals, clients and to-dos to someone else). Deactivated users can't sign in; their records stay |
-| **Products** | Kits and optional items with school price, MRP, GST. A kit's contents: "## Group" lines and one item per line, optionally with its price: `Book 1 to 9 \| 1792 \| 2688` (item prices let quotations take items out). **Kit checklist (PDF)** |
+| **Products** (R68; everyone sees, Director / Admin change) | **Class kits**: each kit's items in groups with **MRP, Rock bottom, Selling price** and **Compulsory / Optional** (Add item, Add group); the kit's prices are the totals of its compulsory items. **Add-on items** (MRP, rock bottom, selling). **Support services** (MRP; selling price always Nil). **Kit checklist (PDF)** marks optional items |
 | **Locations** | All 28 states and 8 union territories with **all their districts** (R53), plus any city added since (used by the lead form and the Excel template); pick a state and its districts appear. Click a city to hide / show it; **×** deletes it (leads keep their city). A new city in a lead Excel upload is added here by itself |
 | **Documents** | **Quotation** text (3 pages), **Preview sample quotation**; **PO template, receipt & numbering**: addresses, bank, terms, customisation list, signatory, next receipt / PO number |
 | **Targets** | Monthly sales and collection targets per salesperson (dashboard shows progress) |
@@ -560,7 +566,7 @@ decisions; PDF / Excel. Switch: Settings → Features → "Lead / client transfe
 | Record a payment | An invoice (or a sales order for an advance) |
 | Send a payment receipt | The payment **approved by Accounts** |
 | Get an expense paid back | The expense (with its bill) **approved by Accounts**, paid from own money |
-| Take items out of a kit on a quotation | Item prices in the kit's contents (Settings → Products) |
+| Tick optional add-ons of a kit on a quotation | Items marked Optional, with prices, in the kit (Settings → Products) |
 | Pay a supplier bill, count a salary or other payment | **Approval by the Director** (Admin until a Director login exists) |
 | Correct company balances | The money accounts with their **opening balances** (Account books → Add account) |
 | WhatsApp with the PDF | Phone: pick WhatsApp and the chat on the share screen (Android app: version 1.3). Computer: the PDF is saved; attach it in WhatsApp Web with 📎 |

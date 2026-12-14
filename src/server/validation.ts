@@ -1,4 +1,4 @@
-import { textToSections } from "@/lib/quotation-text";
+import { textToSections, type KitSection } from "@/lib/quotation-text";
 import { MOBILE_ERROR, MOBILE_RE, normalizeMobile } from "@/lib/phone";
 import { z } from "zod";
 import {
@@ -225,29 +225,72 @@ const optMoney = z
   .transform((v) => (v === "" || v == null ? null : Number(v)))
   .refine((n) => n === null || (Number.isFinite(n) && n >= 0), "Enter a valid amount.");
 
-export const productInput = z.object({
-  name: reqText("Name", 200),
-  category: optText(100),
-  price: optMoney,
+const kitItemInput = z.object({
+  name: reqText("Item name", 200),
+  sp: optMoney,
   mrp: optMoney,
-  gstRate: optMoney.refine((n) => n === null || n <= 100, "GST must be a percentage."),
-  active: z.boolean().default(true),
-  /** Kit contents as typed: "## Common Kit | 19 objects" headings, one item per line. Blank = not a kit. */
-  contents: z
-    .string()
-    .max(20000)
-    .nullish()
-    .transform((t) => {
-      const sections = textToSections(t ?? "");
-      return sections.length ? sections : null;
-    }),
-  color: z
-    .string()
-    .trim()
-    .nullish()
-    .transform((c) => c || null)
-    .refine((c) => c === null || /^#[0-9a-fA-F]{6}$/.test(c), "Choose a colour like #F08A1C."),
+  rb: optMoney,
+  optional: z.boolean().default(false),
 });
+/** R68: kit contents from the Products screen: groups of items, each with selling price, MRP, rock bottom and compulsory / optional. */
+const kitGroupsInput = z
+  .array(z.object({ title: reqText("Group name", 200), items: z.array(kitItemInput).max(200) }))
+  .max(50)
+  .transform((groups): KitSection[] =>
+    groups
+      .filter((g) => g.items.length)
+      .map((g) => {
+        const priced = g.items.some((i) => i.sp !== null || i.mrp !== null);
+        const optional = g.items.some((i) => i.optional);
+        return {
+          title: g.title,
+          items: g.items.map((i) => i.name),
+          ...(priced ? { prices: g.items.map((i) => (i.sp === null && i.mrp === null ? null : { sp: i.sp ?? 0, mrp: i.mrp ?? 0, rb: i.rb })) } : {}),
+          ...(optional ? { optional: g.items.map((i) => i.optional) } : {}),
+        };
+      }),
+  )
+  .superRefine((groups, ctx) => {
+    for (const g of groups)
+      g.items.forEach((name, i) => {
+        const p = g.prices?.[i];
+        if (p?.rb != null && p.rb > p.sp) ctx.addIssue({ code: "custom", message: `${name}: the rock-bottom price can't be more than the selling price.` });
+      });
+  });
+
+export const productInput = z
+  .object({
+    name: reqText("Name", 200),
+    category: optText(100),
+    /** Selling price: the price new quotations start at. */
+    price: optMoney,
+    mrp: optMoney,
+    /** R68: rock-bottom price (lowest selling price allowed on a quotation). */
+    floorPrice: optMoney,
+    gstRate: optMoney.refine((n) => n === null || n <= 100, "GST must be a percentage."),
+    active: z.boolean().default(true),
+    /** Kit contents: groups from the Products screen, or typed text ("## Group" headings, one item per line). Empty = not a kit. */
+    contents: z
+      .union([
+        kitGroupsInput,
+        z
+          .string()
+          .max(20000)
+          .transform((t) => textToSections(t)),
+      ])
+      .nullish()
+      .transform((sections) => (sections?.length ? sections : null)),
+    color: z
+      .string()
+      .trim()
+      .nullish()
+      .transform((c) => c || null)
+      .refine((c) => c === null || /^#[0-9a-fA-F]{6}$/.test(c), "Choose a colour like #F08A1C."),
+  })
+  .refine((d) => d.floorPrice === null || d.price === null || d.floorPrice <= d.price, {
+    message: "The rock-bottom price can't be more than the selling price.",
+    path: ["floorPrice"],
+  });
 
 export const cityInput = z.object({ stateName: reqText("State", 100), name: reqText("City", 100) });
 export const stateInput = z.object({ name: reqText("State", 100) });

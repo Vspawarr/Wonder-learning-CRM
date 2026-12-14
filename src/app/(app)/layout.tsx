@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { toDbDate, todayIST } from "@/lib/dates";
 import { ROLE_LABEL } from "@/lib/constants";
-import { canApprovePayments, canManageCompanyAccounts, canManageFinance, canManageProducts, canManageSettings, canViewUsers, isProductionOnly, seesAllSales } from "@/lib/permissions";
+import { canApprovePayments, canManageCompanyAccounts, canManageFinance, canManageSettings, canViewProducts, canViewUsers, isProductionOnly, seesAllSales } from "@/lib/permissions";
 import { AppProvider } from "@/components/app-context";
 import { getFeatures } from "@/server/features";
 import { ToastProvider } from "@/components/client";
@@ -77,7 +77,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     });
   const admin = [
     ...(canViewUsers(user.role) ? [{ href: "/admin/users", label: "Users", icon: "users" as const }] : []),
-    ...(canManageProducts(user.role) ? [{ href: "/admin/products", label: "Products", icon: "box" as const }] : []),
+    ...(canViewProducts(user.role) ? [{ href: "/admin/products", label: "Products", icon: "box" as const }] : []),
     ...(canManageSettings(user.role) ? [{ href: "/admin/locations", label: "Locations", icon: "pin" as const }] : []),
     ...(canManageSettings(user.role) ? [{ href: "/admin/quotation", label: "Documents", icon: "doc" as const }] : []),
     ...(seesAllSales(user.role) && features.targets ? [{ href: "/admin/targets", label: "Targets", icon: "rupee" as const }] : []),

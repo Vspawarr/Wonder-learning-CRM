@@ -11,7 +11,9 @@ import { DomainError, NotFoundError } from "../errors";
 import { isEmailConfigured, sendMail } from "../mailer";
 import { moveOpportunity } from "../opportunities";
 import { parse } from "../validation";
-import type { KitCustom } from "@/lib/kit-custom";
+import { linePricing, optionalItems, type KitCustom, type PricedProduct } from "@/lib/kit-custom";
+import type { KitSection } from "@/lib/quotation-text";
+import { isSupportService } from "@/lib/kits";
 import { quotationKitLines } from "@/server/products/checklist";
 import { getQuotationContent } from "./content";
 import { renderQuotationPdf, type QuotationPdfData } from "./pdf";
@@ -32,6 +34,8 @@ const kitCustomInput = z
           name: z.string().trim().min(1).max(200),
           sp: z.coerce.number().min(0).max(1e6),
           mrp: z.coerce.number().min(0).max(1e6),
+          rb: z.coerce.number().min(0).max(1e6).nullish(),
+          fromKit: z.boolean().optional(),
         }),
       )
       .max(50),
@@ -40,6 +44,71 @@ const kitCustomInput = z
   .transform((c) => (c && (c.removed.length || c.added.length) ? c : null));
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
+
+const asSections = (v: Prisma.JsonValue | null): KitSection[] | null => (Array.isArray(v) && v.length ? (v as unknown as KitSection[]) : null);
+const pricedProduct = (p: {
+  price: Prisma.Decimal | null;
+  mrp: Prisma.Decimal | null;
+  floorPrice: Prisma.Decimal | null;
+  contents: Prisma.JsonValue;
+}): PricedProduct => ({
+  price: p.price == null ? null : Number(p.price),
+  mrp: p.mrp == null ? null : Number(p.mrp),
+  floor: p.floorPrice == null ? null : Number(p.floorPrice),
+  contents: asSections(p.contents),
+});
+const inr = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+
+/**
+ * R68: product lines follow Settings → Products. Compulsory kit items always stay in; add-ons take their
+ * prices from the catalogue; the MRP is fixed; the selling price may be changed but not below the
+ * rock-bottom price. Support services are stored separately with their MRP (selling price nil).
+ */
+async function applyPriceRules(d: z.infer<typeof quotationInput>) {
+  const ids = new Set<string>([...d.services]);
+  for (const it of d.items) {
+    if (it.productId) ids.add(it.productId);
+    for (const a of it.kit?.added ?? []) if (a.productId) ids.add(a.productId);
+  }
+  const products = new Map((await db.product.findMany({ where: { id: { in: [...ids] } } })).map((p) => [p.id, p]));
+  const items = d.items.map((it) => {
+    const p = it.productId ? products.get(it.productId) : undefined;
+    if (!p) return it;
+    if (isSupportService(p)) throw new DomainError(`${p.name} is a support service: tick it under Support services instead.`);
+    const pp = pricedProduct(p);
+    const sections = pp.contents ?? [];
+    const optional = new Map(optionalItems(sections).map((a) => [a.name, a]));
+    const added = (it.kit?.added ?? []).flatMap((a) => {
+      if (a.fromKit) {
+        const o = optional.get(a.name);
+        if (!o) throw new DomainError(`${a.name} is not an optional item of ${p.name}.`);
+        return [o];
+      }
+      const x = a.productId ? products.get(a.productId) : undefined;
+      if (!x) return [];
+      if (asSections(x.contents) || isSupportService(x)) throw new DomainError(`${x.name} can't be added inside a kit.`);
+      const xp = pricedProduct(x);
+      return [{ productId: x.id, name: x.name, sp: xp.price ?? 0, mrp: xp.mrp ?? 0, rb: xp.floor }];
+    });
+    // Compulsory items can no longer be taken out (older quotations may have some taken out).
+    const kit: KitCustom | null = added.length ? { removed: [], added } : null;
+    const priced = linePricing(pp, kit);
+    if (priced.floor != null && it.price < priced.floor - 0.005)
+      throw new DomainError(`${it.description}: the selling price ${inr(it.price)} is below the rock-bottom price ${inr(priced.floor)}.`);
+    return { ...it, kit, mrp: priced.mrp ?? it.mrp };
+  });
+  const services = d.services.flatMap((id) => {
+    const p = products.get(id);
+    return p && isSupportService(p) ? [{ productId: p.id, name: p.name, mrp: p.mrp == null ? 0 : Number(p.mrp) }] : [];
+  });
+  return { ...d, items, services };
+}
+
+export type QuotedService = { productId: string; name: string; mrp: number };
+/** R68: the support services stored on a quotation. */
+export const quotedServices = (v: Prisma.JsonValue | null): QuotedService[] =>
+  Array.isArray(v) ? (v as unknown as QuotedService[]).filter((x) => x && typeof x.name === "string") : [];
+
 /** Rows to store: the price the school sees includes the hidden transport. */
 const itemRows = (items: z.infer<typeof quotationInput>["items"]) =>
   items.map((it, i) => ({
@@ -93,6 +162,8 @@ export const quotationInput = z.object({
     )
     .min(1, "Add at least one product.")
     .max(50),
+  /** R68: ids of the support services ticked for this school. */
+  services: z.array(z.string().min(1).max(40)).max(50).default([]),
 });
 
 export const emailInput = z.object({
@@ -208,14 +279,18 @@ export async function quotationDefaults(user: SessionUser, parentRef: string | Q
     toLine: "The Director",
     schoolName: parent.schoolName,
     address: parent.address,
-    items: items.map((i) => ({
-      productId: i.productId,
-      description: i.product.name,
-      mrp: i.product.mrp == null ? "" : String(Number(i.product.mrp)),
-      price: i.product.price == null ? "" : String(Number(i.product.price)),
-      transport: "",
-      kit: null as KitCustom | null,
-    })),
+    // Support services chosen on the deal are ticked; everything else becomes a line.
+    services: items.filter((i) => isSupportService(i.product)).map((i) => i.productId),
+    items: items
+      .filter((i) => !isSupportService(i.product))
+      .map((i) => ({
+        productId: i.productId,
+        description: i.product.name,
+        mrp: i.product.mrp == null ? "" : String(Number(i.product.mrp)),
+        price: i.product.price == null ? "" : String(Number(i.product.price)),
+        transport: "",
+        kit: null as KitCustom | null,
+      })),
   };
 }
 
@@ -232,11 +307,12 @@ export async function quotationForEdit(user: SessionUser, id: string) {
       const r = editRow(i);
       return { ...r, mrp: String(r.mrp), price: String(r.price), transport: r.transport ? String(r.transport) : "" };
     }),
+    services: quotedServices(q.services).map((x) => x.productId),
   };
 }
 
 export async function createQuotation(user: SessionUser, parentRef: string | QuoteParent, raw: unknown) {
-  const d = parse(quotationInput, raw);
+  const d = await applyPriceRules(parse(quotationInput, raw));
   const parent = await loadParent(user, asParent(parentRef));
   if (parent.closed) throw new DomainError("Quotations can't be created for a closed deal.");
   const { opportunityId, clientId } = parent;
@@ -266,6 +342,7 @@ export async function createQuotation(user: SessionUser, parentRef: string | Quo
             address: d.address,
             shareToken: randomBytes(24).toString("base64url"),
             preparedById: user.id,
+            services: d.services.length ? d.services : Prisma.DbNull,
             items: { create: itemRows(d.items) },
           },
         });
@@ -290,7 +367,7 @@ export async function createQuotation(user: SessionUser, parentRef: string | Quo
 }
 
 export async function updateQuotation(user: SessionUser, id: string, raw: unknown) {
-  const d = parse(quotationInput, raw);
+  const d = await applyPriceRules(parse(quotationInput, raw));
   const q = await loadQuotation(user, id);
   // R46: a sent quotation can be corrected too (same number), until a sales order is made from it.
   if (await db.salesOrder.count({ where: { quotationId: id } }))
@@ -311,6 +388,7 @@ export async function updateQuotation(user: SessionUser, id: string, raw: unknow
         toLine: d.toLine,
         schoolName: d.schoolName,
         address: d.address,
+        services: d.services.length ? d.services : Prisma.DbNull,
         items: { create: rows },
         ...(poDetails ? { poDetails } : {}),
       },
@@ -363,6 +441,7 @@ export async function reviseQuotation(user: SessionUser, id: string) {
     schoolName: q.schoolName,
     address: q.address,
     items: q.items.map(editRow),
+    services: quotedServices(q.services).map((x) => x.productId),
   });
 }
 
@@ -457,6 +536,7 @@ async function pdfData(q: Awaited<ReturnType<typeof loadQuotation>>, content: Aw
       mrp: Number(i.mrp),
       price: Number(i.price),
     })),
+    services: quotedServices(q.services).map((x) => ({ name: x.name, mrp: x.mrp })),
     content,
   };
 }

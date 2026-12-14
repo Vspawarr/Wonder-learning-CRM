@@ -14,7 +14,9 @@ export async function checklistKits(ids?: string[]): Promise<ChecklistKit[]> {
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: { name: true, color: true, contents: true },
   });
-  return rows.map((p) => ({ name: p.name, color: p.color, contents: asSections(p.contents) })).filter((k) => k.contents.length);
+  // R68: on the full catalogue checklist, optional add-ons are marked as such.
+  const marked = (c: KitSection[]) => c.map((g) => ({ ...g, items: g.items.map((it, i) => (g.optional?.[i] ? `${it} (optional)` : it)) }));
+  return rows.map((p) => ({ name: p.name, color: p.color, contents: marked(asSections(p.contents)) })).filter((k) => k.contents.length);
 }
 
 export async function checklistPdf(ids?: string[]) {
@@ -34,7 +36,7 @@ export async function quotationChecklistKits(quotationId: string): Promise<Check
       const custom = i.kit as KitCustom | null;
       const contents = asSections(i.product!.contents);
       // Items taken out are left off; items added get their own group. The page title stays the kit's name.
-      return { name: i.product!.name, color: i.product!.color, contents: isCustomised(custom) ? customSections(contents, custom) : contents };
+      return { name: i.product!.name, color: i.product!.color, contents: customSections(contents, custom) };
     })
     .filter((k) => k.contents.length);
   return quoted;
@@ -54,7 +56,7 @@ export async function quotationKitLines(quotationId: string): Promise<({ kit: Ch
     if (!i.product) return null;
     const custom = i.kit as KitCustom | null;
     const contents = asSections(i.product.contents);
-    const kit = { name: i.product.name, color: i.product.color, contents: isCustomised(custom) ? customSections(contents, custom) : contents };
+    const kit = { name: i.product.name, color: i.product.color, contents: customSections(contents, custom) };
     return kit.contents.length ? { kit, removed: isCustomised(custom) ? custom.removed : [] } : null;
   });
 }

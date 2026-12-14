@@ -9,7 +9,7 @@ change it here in the same commit as the code. Requirement numbers (R…) point 
 |---|---|---|
 | Director | Everyone's data | Users (incl. Directors), products, states/cities, quotation text, features, targets, money corrections |
 | Admin (Gautami) | Everyone's data | Same as Director |
-| Sales Head (Viren) | Everyone's data | Products & prices, targets, money corrections, assign work to anyone in sales |
+| Sales Head (Viren) | Everyone's data | Targets, money corrections, assign work to anyone in sales (sees products and prices; can't change them, R68) |
 | Sales Manager | **Only their own** leads, opportunities, clients, to-dos | Assign work only to themselves |
 | Sales Executive | **Only their own** | Assign work only to themselves |
 | Production (R54) | **Only Inventory & production** (production orders, stock, movements) | Start / mark ready production orders, stock adjustments; every other page sends them back to Inventory |
@@ -64,7 +64,16 @@ client shows a warning (the user may still save). The Excel upload skips same sc
   **kit checklist PDF**; the PO says "Material Exclude: Refer Checklist" and the checklist goes with it.
 - Kit qty on quotations, POs and orders = number of students (kits). Adding a product to a quotation fills in
   its MRP and price; both can still be changed by hand. GST 0% (educational material).
-- Products added in Settings → Products with contents get a K-code (kits), others a P-code.
+- Products added in Settings → Products with contents get a K-code (kits), support services an S-code, others a P-code.
+- **R68 prices:** every product has **MRP**, **rock-bottom price** and **selling price**; only **Director and Admin**
+  add or change products (every office user sees them). A kit's items are each **compulsory** or **optional**, with
+  their own three prices; the kit's prices = totals of its **compulsory** items. **Support services** (category
+  "Support service") have an MRP but selling price always nil.
+- **On a quotation:** the MRP of a product line is fixed (product MRP + ticked add-ons). The selling price starts at
+  the product's (+ add-ons) and anyone may change it, but **never below the rock-bottom price** (product rock bottom
+  + add-ons' rock bottom; no limit while none is set). Compulsory items can't be taken out; optional items are out
+  until ticked. Rock bottom is never printed or shown to the school. Ticked support services print with MRP and
+  price "Nil" (stored on `Quotation.services`).
 
 ## Quotations, PO and orders
 
@@ -81,7 +90,7 @@ client shows a warning (the user may still save). The Excel upload skips same sc
 - **Quotation page 2** (R49) lists **only what is quoted**: each quoted kit with its groups and items (removed items
   left out, added items under "Added for this school"), two kits per page, then the other quoted lines under
   "Also quoted". The Settings → Quotation page 2 text prints only when a quotation has no lines.
-- Quotation lines: products from the list; **MRP and Price typed by hand**,
+- Quotation lines: products from the list; **MRP fixed, selling price editable down to rock bottom** (R68),
   no discount column, GST % per line; validity days (default from Settings → Quotation). After the
   validity date it shows **Expired**, and a follow-up is booked the day before.
 - Drafts and **sent quotations can be edited** (same number; editing a sent one is noted on the timeline and it should be sent again), until a **sales order is made from it**; then it is fixed and **Revise** makes a new version (R46). Only drafts can be deleted.

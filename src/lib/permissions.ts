@@ -12,8 +12,10 @@ export const seesAllSales = (role: Role) => role === "DIRECTOR" || role === "ADM
 /** Directors and Admins manage users, products and cities. */
 export const canManageSettings = (role: Role) => role === "DIRECTOR" || role === "ADMIN";
 
-/** Directors, Admins and the Sales Head manage products and their prices. */
-export const canManageProducts = (role: Role) => canManageSettings(role) || role === "SALES_HEAD";
+/** R68: only Directors and Admins set products and their MRP, rock-bottom and selling prices. */
+export const canManageProducts = (role: Role) => canManageSettings(role);
+/** R68: every office user sees the product list and its prices (incl. rock bottom), read-only unless canManageProducts. */
+export const canViewProducts = (role: Role) => role !== "PRODUCTION";
 
 /** Directors, Admins and the Sales Head control money corrections: cancel invoices, delete payments, credit notes. */
 export const canManageFinance = seesAllSales;

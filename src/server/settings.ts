@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { SALES_ROLES, canAssignOthers, canManageProducts, canManageSettings, type SessionUser } from "@/lib/permissions";
 import { DomainError, NotFoundError } from "./errors";
 import { cityInput, parse, productInput, stateInput, userInput } from "./validation";
+import { itemsTotal } from "@/lib/quotation-text";
+import { SUPPORT_SERVICE_CATEGORY } from "@/lib/kits";
 
 function assertSettings(user: SessionUser) {
   if (!canManageSettings(user.role)) throw new DomainError("Only a Director or Admin can change settings.");
@@ -72,13 +74,17 @@ export async function changeOwnPassword(actor: SessionUser, current: string, nex
 }
 
 export async function saveProduct(actor: SessionUser, id: string | null, raw: unknown) {
-  if (!canManageProducts(actor.role)) throw new DomainError("Only a Director, Admin or the Sales Head can change products.");
+  if (!canManageProducts(actor.role)) throw new DomainError("Only a Director or Admin can change products and prices.");
   const d = parse(productInput, raw);
+  // R68: a kit with item prices is priced from its compulsory items; a support service is always free.
+  const kit = d.contents ? itemsTotal(d.contents) : null;
+  const service = d.category === SUPPORT_SERVICE_CATEGORY;
   const data = {
     name: d.name,
     category: d.category,
-    price: d.price,
-    mrp: d.mrp,
+    price: service ? 0 : kit ? kit.sp : d.price,
+    mrp: kit ? kit.mrp : d.mrp,
+    floorPrice: service ? null : kit ? kit.rb : d.floorPrice,
     gstRate: d.gstRate,
     active: d.active,
     contents: d.contents ?? Prisma.DbNull,
@@ -89,12 +95,17 @@ export async function saveProduct(actor: SessionUser, id: string | null, raw: un
     return id;
   }
   // Kits (with contents) get K-codes like the class kits; anything else a P-code. Never reuse a code.
-  const prefix = d.contents ? "K" : "P";
+  const prefix = d.contents ? "K" : service ? "S" : "P";
   const codes = await db.product.findMany({ where: { code: { startsWith: prefix } }, select: { code: true } });
   const n = Math.max(0, ...codes.map((c) => Number(c.code.slice(1)) || 0)) + 1;
   const last = await db.product.aggregate({ _max: { sortOrder: true } });
   const p = await db.product.create({
-    data: { ...data, code: `${prefix}${String(n).padStart(2, "0")}`, type: d.contents ? "MATERIAL" : "SERVICE", sortOrder: (last._max.sortOrder ?? 0) + 1 },
+    data: {
+      ...data,
+      code: `${prefix}${String(n).padStart(2, "0")}`,
+      type: d.contents || !service ? "MATERIAL" : "SERVICE",
+      sortOrder: (last._max.sortOrder ?? 0) + 1,
+    },
   });
   return p.id;
 }
@@ -118,7 +129,7 @@ export async function productUsage(id: string) {
  * order and invoice lines keep their own description and price, so documents are unchanged.
  */
 export async function deleteProduct(actor: SessionUser, id: string) {
-  if (!canManageProducts(actor.role)) throw new DomainError("Only a Director, Admin or the Sales Head can change products.");
+  if (!canManageProducts(actor.role)) throw new DomainError("Only a Director or Admin can change products and prices.");
   const p = await db.product.findUnique({ where: { id } });
   if (!p) throw new DomainError("This product was already deleted.");
   await db.$transaction([

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
-import { canManageProducts, canManageSettings, type SessionUser } from "@/lib/permissions";
+import { canManageProducts, canManageSettings, canViewProducts, type SessionUser } from "@/lib/permissions";
 
 /**
  * The signed-in user, re-read from the database on every request so that
@@ -35,5 +35,12 @@ export async function requireSettingsAdmin(): Promise<SessionUser> {
 export async function requireProductManager(): Promise<SessionUser> {
   const u = await requireUser();
   if (!canManageProducts(u.role)) notFound();
+  return u;
+}
+
+/** R68: the Products page is open to every office user (editing only for Directors and Admins). */
+export async function requireProductViewer(): Promise<SessionUser> {
+  const u = await requireUser();
+  if (!canViewProducts(u.role)) notFound();
   return u;
 }

@@ -861,3 +861,20 @@ lead. In documents of client add logo, and this logo will reflect everywhere whe
 |---|---|---|
 | **School Payment Ledger PDF** | ✅ | A client's ledger **PDF** (client → Ledger tab, or Ledger → pick a school) is now the owner's one-page format, landscape, with the **Wonder Learning logo** added at the top left: company name and address (Settings → Documents, receipt address), SCHOOL PAYMENT LEDGER \| ACCOUNT STATEMENT, "To," school name, address and contact no., date and period; table Sr. No. / PO No. / Payment Date / Payment Mode / Cheque No. or UPI Transaction ID / Amount Received; Total PO Value, Total Payment Received, Total Outstanding; the note, Remarks if any, For Wonder Learning India Pvt. Ltd. and Authorized Signatory |
 | Rules | ✅ | Only money actually received (approved; cheques once cleared, so PDCs in hand are not listed). PO value = orders not cancelled (incl. GST) in the period or paid in it; credit notes shown as "Less" only if any. **Excel** stays the detailed debit / credit ledger |
+
+## R68. Products class-wise: MRP, rock-bottom and selling price; compulsory and optional items; support services (14 Dec)
+
+"1. Support services are same for every class and it depends on how many products they bought or order value, so
+there will be check box to select while quotation. 2. In every class compulsory item is mandatory and rest other
+items are optional/add-on. 3. We will just add products class wise and editable MRP and Price at admin login only and
+will reflect at every user." Answers: three columns: **MRP** (fixed, only Admin and Director edit), **Rock bottom
+price** (fixed, only Admin and Director edit; shown only to sales and staff, never on the quotation or any document
+for the client), **Selling price** (filled by Admin / Director, editable by everyone down to the rock bottom price).
+Optional items unticked by default. Support services have a price (MRP) but are free: MRP shown, selling price nil.
+
+| Change | Status | Notes |
+|---|---|---|
+| **Products class-wise** (Settings → Products) | ✅ | Sections Class kits / Add-on items / Support services. Each kit lists its items in groups with **MRP, Rock bottom, Selling price** and **Compulsory / Optional**; the kit's prices are the totals of its compulsory items. Every office user can open the page (read-only); **only Director and Admin can add or change** (the Sales Head no longer can) |
+| **Quotation prices** | ✅ | MRP is fixed from Products. Selling price starts at the Admin's price and can be changed by anyone, but **not below the rock-bottom price** (shown in red on the screen; the server refuses it too). Rock bottom shows only on the CRM screens, never on the quotation, PO template, checklist, orders or the school portal |
+| **Compulsory and optional items** | ✅ | On a quotation (Kit items & add-ons) compulsory items are always ticked and can't be taken out; optional items start **unticked**; ticking one adds its MRP, selling and rock-bottom price. Only ticked add-ons print on page 2, the checklist and the PO template. Other add-on products can still be added |
+| **Support services** | ✅ | The 10 services from the quotation's Support & Services list added as products (MRP to be filled by Admin). On a quotation: **Support services** checkboxes (Tick all / Clear). They print in the price table under "Support & Services (complimentary)" with their **MRP** and price **Nil**, and on page 2 |

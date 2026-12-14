@@ -7,6 +7,11 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 14 Dec 2026
 
+- `pending` **Products class-wise with MRP, rock-bottom and selling price; compulsory / optional items; support
+  services.** Only Director and Admin change products and prices; everyone sees them. Quotations: MRP fixed, selling
+  price not below rock bottom (never printed), optional add-ons unticked by default, support services ticked and
+  printed with MRP and price Nil. (R68)
+
 - `180470b` **School Payment Ledger PDF in the owner's format, with logo.** A client's ledger PDF now follows the
   owner's Word format (company name, title, To, payments table, Total PO Value / Received / Outstanding, note,
   remarks, signatory) and has the Wonder Learning logo added. Excel unchanged. (R67)
