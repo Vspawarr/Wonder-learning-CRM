@@ -1,6 +1,6 @@
 // R49: quotation page 2 lists only the quoted kits, packed onto pages.
 import { describe, expect, it } from "vitest";
-import { CLASS_KITS, kitSections } from "@/lib/kits";
+import { CLASS_KITS, kitSections } from "@/lib/kits-2026";
 import { kitPages } from "@/server/quotation/pdf";
 
 const kit = (i: number) => ({ name: CLASS_KITS[i].name, color: CLASS_KITS[i].color, contents: kitSections(CLASS_KITS[i]) });

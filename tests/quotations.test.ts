@@ -358,7 +358,7 @@ describe("kits changed per school and hidden transport (R29)", () => {
   });
 
   it("prices come only from the Kit Cost Excel (R47): four class kits, four modules each, totals as in the sheet", async () => {
-    const { CLASS_KITS, OTHER_BOOKS, CATALOGUE } = await import("@/lib/kits");
+    const { CLASS_KITS, OTHER_BOOKS, KIT_COST_CATALOGUE: CATALOGUE } = await import("@/lib/kits-2026");
     expect(CLASS_KITS.map((k) => k.name)).toEqual(["Play Group Kit", "Nursery Kit", "LKG Kit", "UKG Kit"]);
     expect(CLASS_KITS.map((k) => k.sp)).toEqual([2425, 3085, 3370, 3460]);
     expect(CLASS_KITS.map((k) => k.mrp)).toEqual([3640, 4705, 5065, 5205]);
@@ -372,7 +372,7 @@ describe("kits changed per school and hidden transport (R29)", () => {
     expect(mod("K02", "Home Connect")).toEqual([430, 780]);
     expect(mod("K04", "Essential Kit")).toEqual([640, 1050]);
     expect(OTHER_BOOKS).toHaveLength(10);
-    expect(CATALOGUE).toHaveLength(24); // 4 kits, 10 other books, 10 support services (R68)
+    expect(CATALOGUE).toHaveLength(14); // kept for reference since R69
     expect(CATALOGUE.filter((p) => p.price === null).map((p) => p.code)).toEqual(OTHER_BOOKS.map((_, i) => `O${String(i + 1).padStart(2, "0")}`));
   });
 });

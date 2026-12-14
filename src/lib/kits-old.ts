@@ -4,8 +4,9 @@
 // Contents: the class kits as on the "WLI Checklist 2025-26" (K01–K04, unpriced), the Nursery Core / Focus / Plus
 // kits and the 33 optional items from "Pric_list.xlsx" / "cost_for_nursery.xlsx" (Oct 2026), the 7 placeholder
 // add-ons and the 7 sample services from the very start.
-import type { CatalogueProduct, PricedKit, PricedItem } from "./kits";
-import { kitSections } from "./kits";
+import type { CatalogueProduct } from "./kits";
+import type { PricedKit, PricedItem } from "./kits-2026";
+import { kitSections } from "./kits-2026";
 import type { KitSection } from "./quotation-text";
 
 const COMMON_KIT: KitSection = {

@@ -54,11 +54,13 @@ client shows a warning (the user may still save). The Excel upload skips same sc
 
 ## Products
 
-- The catalogue is **one student kit per class** (Play Group, Nursery, LKG / Jr. KG, UKG / Sr. KG), the
-  **Nursery Core / Focus / Plus kits** from the price list, and **33 optional items** (books, notebooks,
-  others). Each product has a school price and an **MRP** (R28; open questions in `PRICING.md`).
-- **Prices come only from the client's Excel price list** (R29). The sample PDFs (PO, checklist, receipt) are
-  formats only, so the four class kits have no price until the client gives one.
+- The catalogue (R69, "One Box Solution 2027-28") is **one kit per class** (Play Group, Nursery, LKG, UKG) with its
+  groups as on the owner's checklist; LKG and UKG have **optional add-ons** (Hindi books, cursive, phonics reader…);
+  plus **six support services** for every class. All earlier products were removed (old lists in `PRICING.md`,
+  `OLD_PRICE_LIST.md`). Leads and deals interested in an old class kit now point to the new kit of the same class;
+  quotations, orders and invoices already made keep their own lines.
+- **Prices:** the checklist has none; the Director / Admin enter each item's MRP, rock-bottom and selling price in
+  Settings → Products. Until then a kit line on a quotation has no price filled in and no lower limit.
 - A kit's items can carry their own price (`Item | school price | MRP` in Settings → Products); the Nursery kits do.
   These let a quotation take items out of a kit. A kit's **contents** (groups and items, as on the client's checklist) print on the
   **kit checklist PDF**; the PO says "Material Exclude: Refer Checklist" and the checklist goes with it.

@@ -1,7 +1,7 @@
 // R54: inventory: production orders from sales orders, stock in / out, returns and adjustments.
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/lib/db";
-import { CLASS_KITS, kitSections } from "@/lib/kits";
+import { CLASS_KITS, kitSections } from "@/lib/kits-2026";
 import { todayIST } from "@/lib/dates";
 import { convertToClient } from "@/server/clients";
 import { convertLead, createLead } from "@/server/leads";

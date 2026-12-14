@@ -7,6 +7,10 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 14 Dec 2026
 
+- `pending` **Products replaced with the One Box 2027-28 checklist.** All old products removed; the four class kits
+  (with LKG / UKG optional add-ons) and six support services loaded, without prices (Director / Admin enter them).
+  Existing quotations, orders and invoices unchanged. (R69)
+
 - `c1dbca8` **Products class-wise with MRP, rock-bottom and selling price; compulsory / optional items; support
   services.** Only Director and Admin change products and prices; everyone sees them. Quotations: MRP fixed, selling
   price not below rock bottom (never printed), optional add-ons unticked by default, support services ticked and

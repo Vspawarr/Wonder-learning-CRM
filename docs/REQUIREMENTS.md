@@ -878,3 +878,13 @@ Optional items unticked by default. Support services have a price (MRP) but are 
 | **Quotation prices** | ✅ | MRP is fixed from Products. Selling price starts at the Admin's price and can be changed by anyone, but **not below the rock-bottom price** (shown in red on the screen; the server refuses it too). Rock bottom shows only on the CRM screens, never on the quotation, PO template, checklist, orders or the school portal |
 | **Compulsory and optional items** | ✅ | On a quotation (Kit items & add-ons) compulsory items are always ticked and can't be taken out; optional items start **unticked**; ticking one adds its MRP, selling and rock-bottom price. Only ticked add-ons print on page 2, the checklist and the PO template. Other add-on products can still be added |
 | **Support services** | ✅ | The 10 services from the quotation's Support & Services list added as products (MRP to be filled by Admin). On a quotation: **Support services** checkboxes (Tick all / Clear). They print in the price table under "Support & Services (complimentary)" with their **MRP** and price **Nil**, and on page 2 |
+
+## R69. Replace all products with the One Box 2027-28 checklist (14 Dec)
+
+"This is mixup now. Remove all old products and add this product." (Wonder_Learning_One_Box_Checklist_2027-28.xlsx)
+
+| Change | Status | Notes |
+|---|---|---|
+| **All old products removed** | ✅ | The Kit Cost kits, the 10 other books and the earlier support services are gone from Settings → Products. Quotations, orders and invoices already made keep their own lines; leads / deals interested in an old class kit now point to the new kit of the same class; old stock items without stock are hidden |
+| **One Box products loaded** | ✅ | Play Group, Nursery, LKG, UKG kits with the sheet's groups (Academic Kit, Class Connect Kit, Exploration Box / Home Connect Kit, Common Kit); LKG's 2 and UKG's 6 **optional add-ons** marked Optional; the **6 support services** (Teacher Training, Event Guidelines, Day-to-Day Academic Support, Observation Visits, Daily Teaching Plans, Curriculum & Syllabus Support) |
+| Prices | ⏳ | The sheet has no prices: Director / Admin to enter MRP, rock bottom and selling price per item (Settings → Products) |

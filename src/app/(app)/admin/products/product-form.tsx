@@ -5,7 +5,7 @@ import { Field, Modal, useAction } from "@/components/client";
 import { Icon } from "@/components/icons";
 import { deleteProduct, saveProduct } from "@/app/actions";
 import { itemsTotal, type KitSection } from "@/lib/quotation-text";
-import { OTHER_BOOKS_CATEGORY, SUPPORT_SERVICE_CATEGORY, kindOf, type Kind } from "@/lib/kits";
+import { ADD_ON_CATEGORY, SUPPORT_SERVICE_CATEGORY, kindOf, type Kind } from "@/lib/kits";
 
 export type ProductRow = {
   id: string;
@@ -52,7 +52,7 @@ export function ProductButton({ product, kind: newKind }: { product?: ProductRow
   const kind: Kind = product ? kindOf(product) : (newKind ?? "kit");
   const init = () => ({
     name: product?.name ?? "",
-    category: product?.category ?? (kind === "service" ? SUPPORT_SERVICE_CATEGORY : kind === "item" ? OTHER_BOOKS_CATEGORY : "Student kit"),
+    category: product?.category ?? (kind === "service" ? SUPPORT_SERVICE_CATEGORY : kind === "item" ? ADD_ON_CATEGORY : "Student kit"),
     price: str(product?.price),
     mrp: str(product?.mrp),
     floorPrice: str(product?.floor),

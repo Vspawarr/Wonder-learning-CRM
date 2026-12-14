@@ -1,8 +1,25 @@
 # Pricing
 
-## Current price list: "Kit Cost" Excel (26 Oct 2026, R47)
+## Current products: "One Box Solution 2027-28" checklist (14 Dec 2026, R69)
 
-Loaded exactly as given; it **replaced every earlier product and price** (old list kept in `docs/OLD_PRICE_LIST.md`).
+The owner's `Wonder_Learning_One_Box_Checklist_2027-28.xlsx` **replaced every earlier product** (`src/lib/kits.ts`,
+migration `20261214120000_one_box_catalogue`). The sheet has **no prices**: the Director / Admin fill in each item's
+**MRP, rock-bottom and selling price** in Settings → Products (R68); a kit's prices are the totals of its compulsory items.
+
+| Code | Kit | Groups (items) | Optional add-ons |
+|---|---|---|---|
+| K01 | Play Group Kit | Academic Kit (My Wonder Book 01–06) · Class Connect (5) · Exploration Box (6) · Common Kit (13) | — |
+| K02 | Nursery Kit | Academic Kit (4) · Class Connect (3) · Home Connect (2) · Common Kit (14) | — |
+| K03 | LKG Kit | Academic Kit (8) · Class Connect (3) · Home Connect (2) · Common Kit (14) | Hindi Akshar Gyan – Swar / Vyanjan Text Book |
+| K04 | UKG Kit | Academic Kit (6) · Class Connect (3) · Home Connect (2) · Common Kit (14) | Hindi Shabad Gyan, Hindi Matra Gyan, My Cursive Textbook, My Phonics Reader Book, My Notation Writing Notebook, My 5 Line Notebook |
+
+**Support services (S01–S06), same for every class:** Teacher Training · Event Guidelines · Day-to-Day Academic
+Support · Observation Visits (when needed) · Daily Teaching Plans · Curriculum & Syllabus Support (MRP to fill; price Nil).
+
+## Previous price list: "Kit Cost" Excel (26 Oct 2026, R47), reference only
+
+Replaced on 14 Dec 2026 (R69); the data is kept in `src/lib/kits-2026.ts`. Loaded at the time exactly as given; it had
+**replaced every earlier product and price** (older list in `docs/OLD_PRICE_LIST.md`).
 
 | Code | Product | Price (SP) | MRP | Modules |
 |---|---|---:|---:|---|

@@ -7,6 +7,7 @@
 // - Production order: made by itself when a sales order is created from the school's received PO; the production
 //   team marks it In production → Ready. Ready adds the finished kits to stock and takes their items out.
 // - Dispatch takes finished kits (and items sold on their own) out; returned material comes back as good or damaged.
+import { SUPPORT_SERVICE_CATEGORY } from "@/lib/kits";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
@@ -60,10 +61,16 @@ export const componentName = (kitName: string, sectionTitle: string, item: strin
 
 /** Creates the stock items for every kit, kit item and product sold on its own; renames follow the product. */
 export async function syncStockItems(tx: Tx | typeof db = db) {
-  const products = await tx.product.findMany({ select: { id: true, name: true, contents: true, active: true } });
+  // Support services (R68) are not goods, so they have no stock.
+  const products = await tx.product.findMany({
+    where: { OR: [{ category: null }, { category: { not: SUPPORT_SERVICE_CATEGORY } }] },
+    select: { id: true, name: true, contents: true, active: true },
+  });
   const existing = await tx.stockItem.findMany({ select: { id: true, name: true, productId: true } });
   const byProduct = new Map(existing.filter((e) => e.productId).map((e) => [e.productId!, e]));
   const names = new Set(existing.map((e) => e.name));
+  /** Names the current catalogue needs: an item hidden when the old catalogue went (R69) comes back if needed again. */
+  const needed: string[] = [];
   for (const p of products) {
     const sections = asSections(p.contents);
     const kind = sections.length ? "KIT" : "ITEM";
@@ -80,14 +87,17 @@ export async function syncStockItems(tx: Tx | typeof db = db) {
       names.add(p.name);
     }
     if (!p.active) continue;
+    needed.push(p.name);
     for (const s of sections)
       for (const item of s.items) {
         const name = componentName(p.name, s.title, item);
+        needed.push(name);
         if (names.has(name)) continue;
         await tx.stockItem.create({ data: { name, kind: "ITEM" } });
         names.add(name);
       }
   }
+  if (needed.length) await tx.stockItem.updateMany({ where: { name: { in: needed }, active: false }, data: { active: true } });
 }
 
 /** The items one kit of this order line needs (removed items left out, added items in), by stock name. */

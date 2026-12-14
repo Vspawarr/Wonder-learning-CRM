@@ -1,6 +1,7 @@
 # Old product catalogue and prices (kept for reference)
 
-Replaced on **26 Oct 2026** by the client's new **"Kit Cost"** Excel (R47). The CRM no longer uses anything on this page;
+Replaced on **26 Oct 2026** by the client's **"Kit Cost"** Excel (R47), itself replaced on 14 Dec 2026 by the
+"One Box Solution 2027-28" checklist (R69; Kit Cost list in `docs/PRICING.md` and `src/lib/kits-2026.ts`). The CRM no longer uses anything on this page;
 it is kept so the old kits and prices can be brought back if the client asks. The same data is in code in
 `src/lib/kits-old.ts`. To reuse an item, add it again in **Settings → Products** (or ask Claude to load it).
 
