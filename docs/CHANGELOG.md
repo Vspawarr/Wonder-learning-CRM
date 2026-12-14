@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 14 Dec 2026
 
-- `pending` **Products replaced with the One Box 2027-28 checklist.** All old products removed; the four class kits
+- `a87b4f1` **Products replaced with the One Box 2027-28 checklist.** All old products removed; the four class kits
   (with LKG / UKG optional add-ons) and six support services loaded, without prices (Director / Admin enter them).
   Existing quotations, orders and invoices unchanged. (R69)
 
