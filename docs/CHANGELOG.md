@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 14 Dec 2026
 
-- `pending` **Products class-wise with MRP, rock-bottom and selling price; compulsory / optional items; support
+- `c1dbca8` **Products class-wise with MRP, rock-bottom and selling price; compulsory / optional items; support
   services.** Only Director and Admin change products and prices; everyone sees them. Quotations: MRP fixed, selling
   price not below rock bottom (never printed), optional add-ons unticked by default, support services ticked and
   printed with MRP and price Nil. (R68)
