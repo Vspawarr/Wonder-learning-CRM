@@ -245,6 +245,9 @@ client shows a warning (the user may still save). The Excel upload skips same sc
 - **Credit note** reduces an invoice's balance (returns, discount, write-off).
 - **Ledger:** invoices = debit, payments and credit notes = credit, by financial year (April–March) or
   custom dates, one client or all.
+- **School Payment Ledger PDF** (one client's ledger PDF, R67): lists only money received (approved; cheques once
+  cleared) on the orders in it. Orders = not cancelled, dated in the period or paid in it. Total PO Value = those
+  orders incl. GST; Outstanding = PO value − credit notes − received (same as the receipt).
 - **Ageing:** not yet due / 1–30 / 31–60 / 61–90 / over 90 days late. **Expected collections:** by promise
   date if given, else due date: late, this week, rest of month, later.
 - **Money corrections** (cancel invoice, delete payment, credit notes, clear/bounce cheques) are only for

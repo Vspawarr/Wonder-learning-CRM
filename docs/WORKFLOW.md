@@ -289,7 +289,9 @@ reference / cheque details and who recorded it.
 
 **Ledger** (R41): this school's statement for the chosen financial year: opening balance, every invoice (debit),
 payment and credit note (credit) with the running balance, closing balance, and the **PO No.** of the order behind
-each line. **PDF / Excel**, and **Other periods** opens it in the Ledger menu (last year, a month, any dates).
+each line. **PDF** gives the one-page **School Payment Ledger | Account Statement** to send to the school (logo,
+every payment received with PO No., mode and cheque / UPI no., Total PO Value, Received and Outstanding, remarks and
+signatory: R67); **Excel** gives the full debit / credit ledger. **Other periods** opens it in the Ledger menu (last year, a month, any dates).
 
 **Documents:** **Upload document** (agreement, GST certificate…). **Timeline:** everything that happened (sales orders, invoices, advances and payments show the school's PO number).
 

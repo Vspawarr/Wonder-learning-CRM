@@ -298,8 +298,11 @@ async function outstanding(user: SessionUser, p: Params): Promise<Report> {
   };
 }
 
+/** The ledger's period for these filters (also used by the School Payment Ledger PDF, R67). */
+export const ledgerPeriod = (p: Params) => resolvePeriod(p, yearAnchor(yearOf(p)));
+
 async function ledger(user: SessionUser, p: Params): Promise<Report> {
-  const period = resolvePeriod(p, yearAnchor(yearOf(p)));
+  const period = ledgerPeriod(p);
   if (p.client) {
     const l = await clientLedger(user, p.client, period);
     return {

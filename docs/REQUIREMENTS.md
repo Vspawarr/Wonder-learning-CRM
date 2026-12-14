@@ -851,3 +851,13 @@ lead. In documents of client add logo, and this logo will reflect everywhere whe
 | **Completed to-dos hidden** | ✅ | Calendar and list show only open to-dos; **Show completed** brings done / cancelled ones back |
 | **Client's lead leaves the lead list** | ✅ | A lead whose school became a client is no longer under Leads → All (or in its export); still under **Converted** and on the client's history |
 | **School logo in client Documents** | ✅ | Documents tab → School logo: Upload / Replace / Remove (PNG or JPG, 2 MB). The same logo is used on the PO template, the school portal and the ID card / book cover designers |
+
+## R67. School payment ledger in our format, with logo (14 Dec)
+
+"Attached is Wonder Learning ledger format. Logo is missing here, please add logo and make our ledger format like this."
+(Wonder_Learning_School_Payment_Ledger_One_Page.docx)
+
+| Change | Status | Notes |
+|---|---|---|
+| **School Payment Ledger PDF** | ✅ | A client's ledger **PDF** (client → Ledger tab, or Ledger → pick a school) is now the owner's one-page format, landscape, with the **Wonder Learning logo** added at the top left: company name and address (Settings → Documents, receipt address), SCHOOL PAYMENT LEDGER \| ACCOUNT STATEMENT, "To," school name, address and contact no., date and period; table Sr. No. / PO No. / Payment Date / Payment Mode / Cheque No. or UPI Transaction ID / Amount Received; Total PO Value, Total Payment Received, Total Outstanding; the note, Remarks if any, For Wonder Learning India Pvt. Ltd. and Authorized Signatory |
+| Rules | ✅ | Only money actually received (approved; cheques once cleared, so PDCs in hand are not listed). PO value = orders not cancelled (incl. GST) in the period or paid in it; credit notes shown as "Less" only if any. **Excel** stays the detailed debit / credit ledger |

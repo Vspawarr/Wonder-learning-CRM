@@ -5,6 +5,12 @@ wonder-learning-crm.vercel.app automatically). Newest first. **Add an entry with
 commit id, what changed in plain words, and the requirement it answers (R… in `REQUIREMENTS.md`).
 `git log --oneline` shows the full list.
 
+## 14 Dec 2026
+
+- `pending` **School Payment Ledger PDF in the owner's format, with logo.** A client's ledger PDF now follows the
+  owner's Word format (company name, title, To, payments table, Total PO Value / Received / Outstanding, note,
+  remarks, signatory) and has the Wonder Learning logo added. Excel unchanged. (R67)
+
 ## 8 Dec 2026
 
 - `c6b9381` **PO template, quotations, to-dos, leads, logo.** PO template shows quoted rates and the PO value and can only
