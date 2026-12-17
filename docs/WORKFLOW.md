@@ -75,6 +75,9 @@ Targets, Features, Project documents). At the bottom: **Download app**, change p
 | **Sales Manager**, **Sales Executive** | **Only their own** leads, deals, clients and to-dos | — |
 | **Production** | Only **Inventory & production** | Start / finish production orders, adjust stock |
 
+**Exception, School visits (R70):** everyone except Production can look up **any** school there and see its name,
+area, city, owner and visits (not its contacts or money), and log a visit on it.
+
 "**Assigned to**" always means the salesperson responsible. "**Owner**" means the school's owner.
 **Money corrections** (cancel an invoice, delete a payment, credit notes, cheque cleared / bounced) are only for
 Director, Admin and Sales Head.
@@ -503,6 +506,22 @@ or send them.
   Wonder Learning's. Downloads are JPG (picture) or PDF (real cover size).
   The book covers as one file: *book-cover-designer.html* on the Tools tab (R59; about 4 MB, works offline).
   The ID card tool as one file: *download id-card-designer.html* on the Tools tab; it opens in any browser, no login.
+
+## 9i. School visits (R70)
+
+Menu → **Sales → School visits** (or **+ Add → Log school visit**). For visits by several salespeople to one school,
+and to know if a school near you was already visited.
+- **Is this school already in the CRM?** Type the school name, area or city (2+ letters). Every lead, deal and client
+  in the company that matches shows its code, area / city, status, **Owner**, and **"Visited today by …"** (in red)
+  or **"Last visit … by …"** with how many visits in all and by whom. **Open** shows only for schools you may open.
+  No match: **Add it as a new lead**.
+- **Log my visit** (any school, even someone else's): visit date (today or up to 30 days back) and remarks →
+  **Save visit**. The school **stays its owner's**; the visit goes into its history as "School visit by <you>",
+  and the owner gets a bell alert ("<you> visited your school … (today)") for 3 days. A New lead becomes Contacted.
+- **Recent visits by the team**: every visit **Today · 7 days · 30 days**, **Only my visits**; date and time,
+  school, area / city, visited by, school owner, remarks. **PDF / Excel**.
+- The Sales Head decides if a school should move to whoever is visiting it (Transfers).
+- Switch: Settings → Features → Shared school visits.
 
 ## 9a. Transferring a lead or client to another salesperson
 

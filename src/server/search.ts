@@ -1,3 +1,4 @@
+import { visitAlerts } from "./visits";
 import { canApprovePayments, canManageCompanyAccounts } from "@/lib/permissions";
 import { db } from "@/lib/db";
 import { clientCode, leadCode, oppCode, STAGE_LABEL } from "@/lib/constants";
@@ -81,7 +82,7 @@ export async function globalSearch(user: SessionUser, raw: string): Promise<Sear
 
 export type Alert = {
   tone: "bad" | "warn" | "info";
-  icon: "check" | "rupee" | "refresh" | "doc" | "bell";
+  icon: "check" | "rupee" | "refresh" | "doc" | "bell" | "pin";
   text: string;
   href: string;
   /** Stable id for read / unread (R45). It changes when the content changes, so new things show as unread. */
@@ -172,6 +173,8 @@ export async function attentionAlerts(user: SessionUser): Promise<Alert[]> {
   if (overdue.length > 6) a.push({ key: `invoices-more:${overdue.length - 6}`, tone: "bad", icon: "rupee", text: `${overdue.length - 6} more overdue invoice(s)`, href: "/outstanding" });
   if (cheques) a.push({ key: `cheques:${cheques}`, tone: "warn", icon: "doc", text: `${cheques} cheque${cheques > 1 ? "s" : ""} in hand, not yet deposited`, href: "/outstanding" });
   if (renewals) a.push({ key: `renewals:${renewals}`, tone: "info", icon: "refresh", text: `${renewals} client${renewals > 1 ? "s" : ""} due for next year's renewal`, href: "/clients" });
+  // R70: someone else visited one of your schools.
+  a.push(...(await visitAlerts(user)));
   const read = new Set(
     (await db.notificationRead.findMany({ where: { userId: user.id, key: { in: a.map((x) => x.key) } }, select: { key: true } })).map((r) => r.key),
   );

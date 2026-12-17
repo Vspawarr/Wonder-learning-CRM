@@ -52,6 +52,15 @@ digits where possible.
 Duplicates: a new lead with the same mobile, or the same school name in the same city, as an existing lead or
 client shows a warning (the user may still save). The Excel upload skips same school name + mobile.
 
+**School visits (R70, `src/server/visits.ts`, switch "Shared school visits"):** everyone except Production can look up
+any school (lead, deal or client; by name, area or city) and see only its **name, area, city, status, owner and
+visits** (count, last visit date and by whom, visitors); its page link shows only if the normal visibility rules allow.
+Anyone can **log a visit on any school** (date today or up to 30 days back, remarks): it is a School visit activity
+"School visit by <name>" on the school (client if it is one, else its open deal, else the lead); the school keeps
+its owner; a New lead becomes Contacted. Visits of a school's lead, deal and client count together. The owner gets
+a bell alert for others' visits in the last 3 days. The **Recent visits** list (and its PDF / Excel) shows every
+visit in the company for Today / 7 / 30 days.
+
 ## Products
 
 - The catalogue (R69, "One Box Solution 2027-28") is **one kit per class** (Play Group, Nursery, LKG, UKG) with its
@@ -409,7 +418,7 @@ grey = done/cancelled (R28).
 
 All on by default; switching one off hides it everywhere and keeps data already entered (R19):
 advance & proforma · cheque/PDC tracking · credit notes · dispatch & challan · renewals · ageing & forecast ·
-targets · several contacts · client documents · quotation validity. New optional features must get a switch
+targets · several contacts · client documents · quotation validity · shared school visits (R70). New optional features must get a switch
 (`src/lib/features.ts`).
 
 ## Lists (single source of truth)

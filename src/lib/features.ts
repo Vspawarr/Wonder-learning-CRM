@@ -27,6 +27,10 @@ export const FEATURES = {
     label: "School portal",
     hint: "Schools sign in to their own portal (web and app) to see orders, delivery, invoices, documents and marketing material and to raise support requests. Each school's login is created on its client page → School portal.",
   },
+  visits: {
+    label: "Shared school visits",
+    hint: "Anyone can look up any school (name, area, city) to see its owner and who visited it last, and log their own visit on it; the owner gets an alert.",
+  },
   guide: { label: "How it works guide", hint: "A \"How it works\" page in the menu for everyone: the whole workflow and every button, step by step." },
 } as const;
 

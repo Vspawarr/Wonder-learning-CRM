@@ -47,6 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         { href: "/leads", label: "Leads", icon: "user" },
         { href: "/opportunities", label: "Opportunities", icon: "briefcase" },
         { href: "/pipeline", label: "Pipeline", icon: "funnel" },
+        ...(features.visits ? [{ href: "/visits", label: "School visits", icon: "pin" as const }] : []),
         { href: "/tasks", label: "To-do", icon: "check", badge: due },
         { href: "/clients", label: "Clients", icon: "school" },
         ...(features.marketing ? [{ href: "/marketing", label: "Marketing material", icon: "box" as const }] : []),

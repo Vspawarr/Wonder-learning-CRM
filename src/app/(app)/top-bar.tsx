@@ -6,12 +6,14 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { attentionAlerts, globalSearch, markAlerts } from "@/app/actions";
 import { useToast } from "@/components/client";
+import { useApp } from "@/components/app-context";
 import type { Alert, SearchHit } from "@/server/search";
 
 const KIND_TONE: Record<SearchHit["kind"], string> = { Client: "ok", Lead: "info", Opportunity: "grape", Invoice: "warn" };
 
 /** Search, "+ Add" and the alerts bell on the right of the top bar (as in the prototype). */
 export function TopBarTools() {
+  const { features } = useApp();
   const path = usePathname();
   const [menu, setMenu] = useState<"add" | "bell" | "search" | null>(null);
   const [alerts, setAlerts] = useState<Alert[] | null>(null);
@@ -103,6 +105,11 @@ export function TopBarTools() {
             <Link className="mi" role="menuitem" href={`/tasks?new=${stamp}`}>
               <Icon name="check" /> <span>New to-do</span>
             </Link>
+            {features.visits ? (
+              <Link className="mi" role="menuitem" href="/visits">
+                <Icon name="pin" /> <span>Log school visit</span>
+              </Link>
+            ) : null}
             <Link className="mi" role="menuitem" href="/pipeline">
               <Icon name="funnel" /> <span>Open the pipeline</span>
             </Link>

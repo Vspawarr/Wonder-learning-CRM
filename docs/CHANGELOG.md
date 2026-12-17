@@ -5,6 +5,12 @@ wonder-learning-crm.vercel.app automatically). Newest first. **Add an entry with
 commit id, what changed in plain words, and the requirement it answers (R… in `REQUIREMENTS.md`).
 `git log --oneline` shows the full list.
 
+## 17 Dec 2026
+
+- `pending` **School visits shared by the team.** New page Sales → School visits: look up any school (name, area,
+  city) to see its owner and who visited it last ("Visited today by …"), log your visit on any school (it stays the
+  owner's, who gets an alert), and the team's recent visits with PDF / Excel. Switch in Settings → Features. (R70)
+
 ## 14 Dec 2026
 
 - `a87b4f1` **Products replaced with the One Box 2027-28 checklist.** All old products removed; the four class kits

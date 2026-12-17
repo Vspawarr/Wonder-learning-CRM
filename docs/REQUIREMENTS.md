@@ -888,3 +888,17 @@ Optional items unticked by default. Support services have a price (MRP) but are 
 | **All old products removed** | ✅ | The Kit Cost kits, the 10 other books and the earlier support services are gone from Settings → Products. Quotations, orders and invoices already made keep their own lines; leads / deals interested in an old class kit now point to the new kit of the same class; old stock items without stock are hidden |
 | **One Box products loaded** | ✅ | Play Group, Nursery, LKG, UKG kits with the sheet's groups (Academic Kit, Class Connect Kit, Exploration Box / Home Connect Kit, Common Kit); LKG's 2 and UKG's 6 **optional add-ons** marked Optional; the **6 support services** (Teacher Training, Event Guidelines, Day-to-Day Academic Support, Observation Visits, Daily Teaching Plans, Curriculum & Syllabus Support) |
 | Prices | ⏳ | The sheet has no prices: Director / Admin to enter MRP, rock bottom and selling price per item (Settings → Products) |
+
+## R70. Visits by several salespeople; knowing a school was already visited (17 Dec)
+
+"1. Suppose we have one client: first visit done by salesperson one and second is done by salesperson 02, or multiple
+visits by multiple salespersons. 2. Suppose in same city one salesperson visited school "A" and at same day other
+salesperson came near to that school. How will they know this is already visited school." Owner chose: A (anyone
+records a visit on any school) and B ("already visited?" check); phone location (C) not now.
+
+| Change | Status | Notes |
+|---|---|---|
+| **School visits page** (Sales → School visits; + Add → Log school visit) | ✅ | Look up any school in the company by name, area or city: owner, status, "Visited today by …" / last visit, visit count and visitors; contacts and money stay hidden for others' schools |
+| **Log a visit on any school** | ✅ | Date and remarks; saved in the school's history as "School visit by <name>"; the school stays its owner's; the owner gets a bell alert |
+| **Recent visits by the team** | ✅ | Today / 7 days / 30 days, Only my visits; PDF / Excel |
+| Phone location / schools near me (C) | ⏸ | Not now (owner's choice) |

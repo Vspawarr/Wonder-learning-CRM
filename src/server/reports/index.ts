@@ -1,4 +1,5 @@
 // Every exportable report, built with the same filters and access rules as its screen.
+import { recentVisits } from "../visits";
 import { TRACK_FILTERS, TRACK_STAGE_LABEL, orderTracker } from "../tracker";
 import { reminderLog } from "../finance/reminders";
 import * as inventory from "./inventory";
@@ -764,6 +765,38 @@ async function transfers(user: SessionUser): Promise<Report> {
   };
 }
 
+/** R70: school visits by the whole team over the chosen days (follows Today / 7 days / 30 days and Only mine). */
+async function visits(user: SessionUser, p: Params): Promise<Report> {
+  const days = [1, 7, 30].includes(Number(p.days)) ? Number(p.days) : 7;
+  const rows = await recentVisits(user, { days, mine: p.mine === "1" });
+  return {
+    title: "School visits",
+    subtitle: `${days === 1 ? "Today" : `Last ${days} days`}${p.mine === "1" ? " · my visits" : ""} · ${rows.length} visit${rows.length === 1 ? "" : "s"}`,
+    landscape: true,
+    sections: [
+      {
+        columns: [
+          { key: "date", header: "Date", width: 0.8 },
+          { key: "school", header: "School", width: 1.8 },
+          { key: "place", header: "Area / City", width: 1.4 },
+          { key: "by", header: "Visited by", width: 1 },
+          { key: "owner", header: "School owner", width: 1 },
+          { key: "remarks", header: "Remarks", width: 2 },
+        ],
+        rows: rows.map((r) => ({
+          date: dmy(r.date),
+          school: r.schoolName,
+          place: [r.area, r.city].filter(Boolean).join(", "),
+          by: r.by,
+          owner: r.owner,
+          remarks: r.remarks ?? "",
+        })),
+        empty: "No school visits in this period.",
+      },
+    ],
+  };
+}
+
 /** R56: the order tracker as a table (follows the filter and search). */
 async function tracker(user: SessionUser, p: Params): Promise<Report> {
   const { rows } = await orderTracker(user, { show: p.show, q: p.q });
@@ -856,6 +889,7 @@ export const REPORTS = {
   production: inventory.production,
   stockmoves: inventory.stockmoves,
   tracker,
+  visits,
 } as const;
 export type ReportName = keyof typeof REPORTS;
 

@@ -30,6 +30,7 @@ import * as contacts from "@/server/contacts";
 import * as renewals from "@/server/renewals";
 import * as targets from "@/server/targets";
 import * as search from "@/server/search";
+import * as visits from "@/server/visits";
 import * as documents from "@/server/documents";
 import * as school from "@/server/school";
 import * as expenses from "@/server/expenses";
@@ -196,6 +197,10 @@ export async function logout() {
 export async function changePassword(current: string, next: string) {
   return run((u) => settings.changeOwnPassword(u, current, next));
 }
+
+/* school visits (R70) */
+export const schoolLookup = async (q: string) => run((u) => visits.schoolLookup(u, q));
+export const logSchoolVisit = async (data: { school: string; date: string; remarks: string }) => run((u) => visits.logSchoolVisit(u, data));
 
 /* leads */
 export const findDuplicateLeads = async (data: { schoolName?: string; mobile?: string; city?: string; excludeLeadId?: string }) =>
