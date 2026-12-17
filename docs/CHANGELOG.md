@@ -7,7 +7,7 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 17 Dec 2026
 
-- `pending` **School visits shared by the team.** New page Sales → School visits: look up any school (name, area,
+- `9c1ab5e` **School visits shared by the team.** New page Sales → School visits: look up any school (name, area,
   city) to see its owner and who visited it last ("Visited today by …"), log your visit on any school (it stays the
   owner's, who gets an alert), and the team's recent visits with PDF / Excel. Switch in Settings → Features. (R70)
 
