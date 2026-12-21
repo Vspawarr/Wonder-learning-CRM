@@ -5,6 +5,12 @@ wonder-learning-crm.vercel.app automatically). Newest first. **Add an entry with
 commit id, what changed in plain words, and the requirement it answers (R… in `REQUIREMENTS.md`).
 `git log --oneline` shows the full list.
 
+## 21 Dec 2026
+
+- `pending` **Quotation MRP with add-ons.** Ticking optional items now raises the MRP as well as the price; a price above
+  the MRP (or a kit share above the kit's MRP) is refused; Products ask for an MRP with every price; the quotation PDF
+  shows the kit and each add-on separately (MRP and price) under the kit line. (R71)
+
 ## 17 Dec 2026
 
 - `9c1ab5e` **School visits shared by the team.** New page Sales → School visits: look up any school (name, area,

@@ -20,7 +20,8 @@ export type QuotationPdfData = {
   address: string | null;
   preparedBy: string;
   preparedByMobile: string | null;
-  items: { description: string; mrp: number; price: number }[];
+  /** parts (R71): a kit with add-ons, broken down into the kit and each add-on (MRP and price), printed under the line. */
+  items: { description: string; mrp: number; price: number; parts?: { name: string; mrp: number; price: number }[] }[];
   content: QuotationContent;
   /** R49: the kits this quotation quotes, as changed for the school (removed items left out). */
   kits?: { name: string; color: string | null; contents: KitSection[] }[];
@@ -240,15 +241,29 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
             <Text style={[s.cPrice, s.bold]}>Price</Text>
           </View>
           {d.items.map((it, i) => (
-            <View key={i} style={i % 2 ? [s.tr, s.trAlt] : s.tr} wrap={false}>
-              <Text style={s.cNo}>{i + 1}</Text>
-              <Text style={s.cDesc}>{it.description}</Text>
-              <Text style={s.cMrp}>
-                <Money n={it.mrp} />
-              </Text>
-              <Text style={s.cPrice}>
-                <Money n={it.price} />
-              </Text>
+            <View key={i} style={[{ borderBottomWidth: 0.6, borderBottomColor: "#DDDDDD" }, i % 2 ? s.trAlt : {}]} wrap={false}>
+              <View style={{ flexDirection: "row", minHeight: 27.5, alignItems: "center" }}>
+                <Text style={s.cNo}>{i + 1}</Text>
+                <Text style={s.cDesc}>{it.description}</Text>
+                <Text style={s.cMrp}>
+                  <Money n={it.mrp} />
+                </Text>
+                <Text style={s.cPrice}>
+                  <Money n={it.price} />
+                </Text>
+              </View>
+              {it.parts?.map((pt, j) => (
+                <View key={j} style={{ flexDirection: "row", fontSize: 8.6, color: "#555555", marginBottom: j === it.parts!.length - 1 ? 6 : 1.5 }}>
+                  <Text style={s.cNo} />
+                  <Text style={[s.cDesc, { paddingLeft: 8 }]}>{pt.name}</Text>
+                  <Text style={s.cMrp}>
+                    <Money n={pt.mrp} />
+                  </Text>
+                  <Text style={s.cPrice}>
+                    <Money n={pt.price} />
+                  </Text>
+                </View>
+              ))}
             </View>
           ))}
           {d.services?.length ? (

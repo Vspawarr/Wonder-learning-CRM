@@ -24,7 +24,7 @@ import {
 import { fmtDate, istDate, todayIST } from "@/lib/dates";
 import { inrExact } from "@/lib/format";
 import { poPaymentCheck } from "@/lib/po-check";
-import { customLabel, isCustomised, linePricing, optionalItems, type KitAdd, type KitCustom } from "@/lib/kit-custom";
+import { customDelta, customLabel, isCustomised, linePricing, optionalItems, type KitAdd, type KitCustom } from "@/lib/kit-custom";
 import { isSupportService } from "@/lib/kits";
 import type { ProductOption, QuoteSummary } from "@/server/queries";
 import type { QuoteParent } from "@/server/quotation/service";
@@ -297,14 +297,16 @@ function QuotationEditor({
     const it = d.items[i];
     const p = it.productId ? byId.get(it.productId) : undefined;
     if (!p) return;
-    const before = linePricing(p, it.kit);
+    // Ticking / unticking add-ons moves the price and MRP by exactly their prices (R71).
+    const before = customDelta(p.contents ?? [], it.kit);
+    const now = customDelta(p.contents ?? [], next);
+    const move = (v: string, k: "sp" | "mrp") =>
+      v.trim() === "" || !Number.isFinite(Number(v)) ? v : String(Math.round((Number(v) - before[k] + now[k]) * 100) / 100);
     const after = linePricing(p, next);
-    const price =
-      it.price.trim() === "" || !Number.isFinite(Number(it.price)) ? it.price : String(Math.round((Number(it.price) - (before.sp ?? 0) + (after.sp ?? 0)) * 100) / 100);
     setItem(i, {
       kit: isCustomised(next) ? next : null,
-      price,
-      mrp: after.mrp == null ? it.mrp : String(after.mrp),
+      price: move(it.price, "sp"),
+      mrp: after.mrp == null ? move(it.mrp, "mrp") : String(after.mrp),
       // Keep the line text in step unless someone has rewritten it.
       description: it.description === customLabel(p.name, it.kit) ? customLabel(p.name, next) : it.description,
     });
@@ -396,7 +398,7 @@ function QuotationEditor({
               />
             )}
             <input
-              className={`in text-right ${belowFloor(it, pricing(it)?.floor) ? "border-coral" : ""}`}
+              className={`in text-right ${belowFloor(it, pricing(it)?.floor) || aboveMrp(it) ? "border-coral" : ""}`}
               aria-label={`Selling price, line ${i + 1}`}
               inputMode="decimal"
               placeholder="Price"
@@ -490,6 +492,15 @@ function QuotationEditor({
 }
 
 const rs = (n: number) => `₹${(Math.round(n * 100) / 100).toLocaleString("en-IN")}`;
+/** R71: the price the school sees (with the hidden transport) may not be more than the MRP. */
+const aboveMrp = (it: Line) => {
+  const shown = Number(it.price) + Number(it.transport || 0);
+  if (it.price.trim() === "" || !(Number(it.mrp) > 0) || !Number.isFinite(shown)) return false;
+  const added = it.kit?.added ?? [];
+  const kitMrp = Number(it.mrp) - added.reduce((t, a) => t + a.mrp, 0);
+  const kitPrice = shown - added.reduce((t, a) => t + a.sp, 0);
+  return shown > Number(it.mrp) + 0.005 || (added.length > 0 && kitMrp > 0 && kitPrice > kitMrp + 0.005);
+};
 const belowFloor = (it: Line, floor: number | null | undefined) =>
   floor != null && it.price.trim() !== "" && Number.isFinite(Number(it.price)) && Number(it.price) < floor - 0.005;
 
@@ -546,6 +557,7 @@ function LineExtras({
           />
         </label>
         {shown != null && transport > 0 ? <span className="small muted">School sees {rs(shown)} per kit</span> : null}
+        {aboveMrp(line) ? <span className="small font-semibold text-coral">Price is more than the MRP</span> : null}
         {floor != null ? (
           <span className={`small ${low ? "font-semibold text-coral" : "muted"}`} title="Staff only: never printed or shown to the school">
             Rock bottom {rs(floor)}

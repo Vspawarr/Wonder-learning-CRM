@@ -97,6 +97,21 @@ async function applyPriceRules(d: z.infer<typeof quotationInput>) {
       throw new DomainError(`${it.description}: the selling price ${inr(it.price)} is below the rock-bottom price ${inr(priced.floor)}.`);
     return { ...it, kit, mrp: priced.mrp ?? it.mrp };
   });
+  // R71: what the school sees per kit (price + hidden transport) may never be more than the printed MRP.
+  for (const it of items) {
+    if (it.mrp > 0 && it.price + it.transport > it.mrp + 0.005)
+      throw new DomainError(
+        `${it.description}: the price ${inr(r2(it.price + it.transport))}${it.transport ? " (with transport)" : ""} is more than the MRP ${inr(it.mrp)}. Check the MRP of the kit and its add-ons in Settings → Products.`,
+      );
+    // The kit's own share, printed under the line next to its add-ons, can't be above the kit's MRP either.
+    const added = it.kit?.added ?? [];
+    const kitMrp = r2(it.mrp - added.reduce((t, a) => t + a.mrp, 0));
+    const kitPrice = r2(it.price + it.transport - added.reduce((t, a) => t + a.sp, 0));
+    if (added.length && kitMrp > 0 && kitPrice > kitMrp + 0.005)
+      throw new DomainError(
+        `${it.description}: with the add-ons at their prices, the kit itself comes to ${inr(kitPrice)}, more than its MRP ${inr(kitMrp)}. Lower the price to ${inr(r2(kitMrp + added.reduce((t, a) => t + a.sp, 0) - it.transport))} or less.`,
+      );
+  }
   const services = d.services.flatMap((id) => {
     const p = products.get(id);
     return p && isSupportService(p) ? [{ productId: p.id, name: p.name, mrp: p.mrp == null ? 0 : Number(p.mrp) }] : [];
@@ -255,7 +270,7 @@ export async function loadQuotation(user: SessionUser, id: string) {
     include: {
       opportunity: true,
       lead: { select: { id: true, status: true, assignedToId: true } },
-      items: { orderBy: { sortOrder: "asc" } },
+      items: { orderBy: { sortOrder: "asc" }, include: { product: { select: { name: true } } } },
       preparedBy: true,
     },
   });
@@ -531,11 +546,19 @@ async function pdfData(q: Awaited<ReturnType<typeof loadQuotation>>, content: Aw
     address: q.address,
     preparedBy: q.preparedBy.name,
     preparedByMobile: q.preparedBy.mobile,
-    items: q.items.map((i) => ({
-      description: i.description,
-      mrp: Number(i.mrp),
-      price: Number(i.price),
-    })),
+    items: q.items.map((i) => {
+      // R71: a kit with add-ons shows them separately under its line: the kit, then each add-on with MRP and price.
+      const added = ((i.kit as KitCustom | null)?.added ?? []).filter((a) => a && typeof a.name === "string");
+      const mrp = Number(i.mrp);
+      const price = Number(i.price);
+      const parts = added.length
+        ? [
+            { name: i.product?.name ?? "Kit", mrp: r2(mrp - added.reduce((t, a) => t + Number(a.mrp || 0), 0)), price: r2(price - added.reduce((t, a) => t + Number(a.sp || 0), 0)) },
+            ...added.map((a) => ({ name: `+ ${a.name}`, mrp: Number(a.mrp || 0), price: Number(a.sp || 0) })),
+          ]
+        : undefined;
+      return { description: i.description, mrp, price, parts };
+    }),
     services: quotedServices(q.services).map((x) => ({ name: x.name, mrp: x.mrp })),
     content,
   };
@@ -559,7 +582,7 @@ export async function quotationPdfByToken(token: string) {
     include: {
       opportunity: true,
       lead: { select: { id: true, status: true, assignedToId: true } },
-      items: { orderBy: { sortOrder: "asc" } },
+      items: { orderBy: { sortOrder: "asc" }, include: { product: { select: { name: true } } } },
       preparedBy: true,
     },
   });

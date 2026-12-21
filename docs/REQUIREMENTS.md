@@ -902,3 +902,16 @@ records a visit on any school) and B ("already visited?" check); phone location 
 | **Log a visit on any school** | ✅ | Date and remarks; saved in the school's history as "School visit by <name>"; the school stays its owner's; the owner gets a bell alert |
 | **Recent visits by the team** | ✅ | Today / 7 days / 30 days, Only my visits; PDF / Excel |
 | Phone location / schools near me (C) | ⏸ | Not now (owner's choice) |
+
+## R71. Quotation MRP lower than the price when optional items are ticked (21 Dec)
+
+"I have create quotation for play group kit with optional items, but MRP is showing less than selling price. I think
+optional items MRP or selling price not added here separately, or it should show separately." (QUO/2026/12/005: MRP
+₹1,000, price ₹1,430)
+
+| Change | Status | Notes |
+|---|---|---|
+| **Add-ons raise the MRP too** | ✅ | Ticking an optional add-on moves the line's MRP and selling price by exactly the add-on's MRP and price, also for a kit whose MRP was typed by hand (no MRP in Products) |
+| **Price never above MRP** | ✅ | The quotation is refused (and the price box turns red: "Price is more than the MRP") when price + hidden transport is more than the MRP, or when the kit's own share is more than the kit's MRP |
+| **Products need an MRP** | ✅ | An item or add-on with a selling price must have an MRP, and its selling price can't be more than its MRP |
+| **Add-ons shown separately on the quotation PDF** | ✅ | Under a kit line with add-ons: the kit with its MRP and price, then "+ School Bag", "+ Student's Diary"… each with MRP and price; the line keeps the total per student (used by the PO template) |

@@ -333,21 +333,21 @@ describe("kits changed per school and hidden transport (R29)", () => {
     const id = await createQuotation(
       exA,
       oppId,
-      quote({ items: [{ productId: kit.id, description: "Test Kit (with B)", mrp: 600, price: 425, transport: "75", kit: custom }] }),
+      quote({ items: [{ productId: kit.id, description: "Test Kit (with B)", mrp: 600, price: 225, transport: "75", kit: custom }] }),
     );
     const row = await db.quotationItem.findFirstOrThrow({ where: { quotationId: id } });
-    expect([Number(row.price), Number(row.transport)]).toEqual([500, 75]);
+    expect([Number(row.price), Number(row.transport)]).toEqual([300, 75]);
     expect(row.kit).toEqual(custom);
     expect(Number(row.mrp)).toBe(500); // MRP from the price list, not the typed 600
 
     const { quotationForEdit } = await import("@/server/quotation/service");
     const edit = await quotationForEdit(exA, id);
-    expect(edit.items[0]).toMatchObject({ price: "425", transport: "75", kit: custom });
+    expect(edit.items[0]).toMatchObject({ price: "225", transport: "75", kit: custom });
 
     await markQuotationSent(exA, id, "download");
     const copy = await reviseQuotation(exA, id);
     const copied = await db.quotationItem.findFirstOrThrow({ where: { quotationId: copy } });
-    expect([Number(copied.price), Number(copied.transport)]).toEqual([500, 75]);
+    expect([Number(copied.price), Number(copied.transport)]).toEqual([300, 75]);
 
     // The checklist sent with the PO lists A and the ticked add-on B.
     const { checklistForQuotation } = await import("@/server/products/checklist");

@@ -84,14 +84,16 @@ export type PricedProduct = { price: number | null; mrp: number | null; floor: n
 
 /**
  * MRP (fixed), default selling price and rock-bottom of a product line with its add-ons ticked.
- * floor is null when neither the product nor its add-ons have a rock-bottom price (then any price is allowed).
+ * mrp / sp are null when the product itself has none set in Products (then the typed MRP / price is used and
+ * ticking add-ons moves it by their prices). floor is null when neither the product nor its add-ons have a
+ * rock-bottom price (then any price is allowed).
  */
 export function linePricing(p: PricedProduct, c: KitCustom | null | undefined): { mrp: number | null; sp: number | null; floor: number | null } {
   const delta = customDelta(p.contents ?? [], c);
   const hasRb = p.floor != null || (c?.added ?? []).some((a) => a.rb != null);
   return {
-    mrp: p.mrp == null && !delta.mrp ? null : r2((p.mrp ?? 0) + delta.mrp),
-    sp: p.price == null && !delta.sp ? null : r2((p.price ?? 0) + delta.sp),
+    mrp: p.mrp == null ? null : r2(p.mrp + delta.mrp),
+    sp: p.price == null ? null : r2(p.price + delta.sp),
     floor: hasRb ? r2((p.floor ?? 0) + delta.rb) : null,
   };
 }

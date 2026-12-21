@@ -255,6 +255,9 @@ const kitGroupsInput = z
       g.items.forEach((name, i) => {
         const p = g.prices?.[i];
         if (p?.rb != null && p.rb > p.sp) ctx.addIssue({ code: "custom", message: `${name}: the rock-bottom price can't be more than the selling price.` });
+        // R71: an item with a selling price needs its MRP, and the selling price can't be more than the MRP.
+        if (p && p.sp > 0 && !p.mrp) ctx.addIssue({ code: "custom", message: `${name}: enter its MRP too.` });
+        else if (p && p.mrp && p.sp > p.mrp) ctx.addIssue({ code: "custom", message: `${name}: the selling price can't be more than the MRP.` });
       });
   });
 
@@ -290,7 +293,9 @@ export const productInput = z
   .refine((d) => d.floorPrice === null || d.price === null || d.floorPrice <= d.price, {
     message: "The rock-bottom price can't be more than the selling price.",
     path: ["floorPrice"],
-  });
+  })
+  .refine((d) => d.contents || d.category === "Support service" || d.mrp === null || !d.price || d.price <= d.mrp, { message: "The selling price can't be more than the MRP.", path: ["price"] })
+  .refine((d) => d.contents || d.category === "Support service" || !d.price || d.mrp !== null, { message: "Enter the MRP too.", path: ["mrp"] });
 
 export const cityInput = z.object({ stateName: reqText("State", 100), name: reqText("City", 100) });
 export const stateInput = z.object({ name: reqText("State", 100) });

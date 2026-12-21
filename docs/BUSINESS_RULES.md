@@ -83,7 +83,11 @@ visit in the company for Today / 7 / 30 days.
 - **On a quotation:** the MRP of a product line is fixed (product MRP + ticked add-ons). The selling price starts at
   the product's (+ add-ons) and anyone may change it, but **never below the rock-bottom price** (product rock bottom
   + add-ons' rock bottom; no limit while none is set). Compulsory items can't be taken out; optional items are out
-  until ticked. Rock bottom is never printed or shown to the school. Ticked support services print with MRP and
+  until ticked. Rock bottom is never printed or shown to the school.
+- **R71:** ticked add-ons add their MRP as well as their price (a kit with a hand-typed MRP moves by the same amounts).
+  The price the school sees (price + hidden transport) may **never be more than the MRP**, and the kit's own share
+  (line price − add-on prices) not more than the kit's MRP (line MRP − add-on MRPs). In Products every priced item
+  needs an MRP and its selling price ≤ MRP (support services excepted: price always Nil). Ticked support services print with MRP and
   price "Nil" (stored on `Quotation.services`).
 
 ## Quotations, PO and orders

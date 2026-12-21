@@ -143,7 +143,8 @@ same buttons everywhere.
      whichever line(s) you choose.
    - **Kit items & add-ons** (kits only): **compulsory** items are always in the kit (ticked, can't be taken out);
      **optional** items start unticked: tick the ones the school wants (MRP, selling and rock-bottom price go up by
-     their prices). **Other add-on products** (Hindi books…) can be added too. The description updates by itself,
+     their prices). The price can't be more than the MRP ("Price is more than the MRP" in red). On the PDF the kit
+     line shows the total per student, with the kit and each add-on listed under it with their own MRP and price. **Other add-on products** (Hindi books…) can be added too. The description updates by itself,
      e.g. "LKG Kit (with Memory Album)".
 4. **Support services** (same for every class): tick what this school gets, depending on how much it orders
    (**Tick all** / **Clear**). They print with their MRP and price **Nil**.

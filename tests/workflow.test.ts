@@ -322,7 +322,7 @@ describe("clients", () => {
 describe("products", () => {
   it("only Directors and Admins set prices (R68); the sales head and managers cannot", async () => {
     const p = await makeProduct("Parent Workshop");
-    const data = { name: "Parent Workshop", price: 12000, gstRate: 18, active: true };
+    const data = { name: "Parent Workshop", price: 12000, mrp: 15000, gstRate: 18, active: true };
     await expect(saveProduct(mgr, p.id, data)).rejects.toThrow(/Director or Admin/);
     await expect(saveProduct(exA, p.id, data)).rejects.toThrow(/Director or Admin/);
     await expect(saveProduct(head, p.id, data)).rejects.toThrow(/Director or Admin/);
