@@ -915,3 +915,16 @@ optional items MRP or selling price not added here separately, or it should show
 | **Price never above MRP** | ✅ | The quotation is refused (and the price box turns red: "Price is more than the MRP") when price + hidden transport is more than the MRP, or when the kit's own share is more than the kit's MRP |
 | **Products need an MRP** | ✅ | An item or add-on with a selling price must have an MRP, and its selling price can't be more than its MRP |
 | **Add-ons shown separately on the quotation PDF** | ✅ | Under a kit line with add-ons: the kit with its MRP and price, then "+ School Bag", "+ Student's Diary"… each with MRP and price; the line keeps the total per student (used by the PO template) |
+
+## R72. Quotation: terms from the existing format, checklist for every component, total (22 Dec)
+
+"Existing quotation format (Quotation_Format.docx): take terms and condition from this format. Checklist should be
+given for every component selected for quotation. Total quote price should be there in quotation; currently it's not
+present."
+
+| Change | Status | Notes |
+|---|---|---|
+| **Terms from Quotation_Format.docx** | ✅ | Page 1 box ("valid for two weeks subsequent to the date provided above", "sign and send document on the mail address…"), Terms & Conditions (customised stuff below 150 kits **Rs.250/-** per kit), Payment schedule **50% CDC with PO, 25% PDC at delivery, 25% PDC within 45 days**, Notes. Default text and the saved text in Settings → Quotation both updated (migration); still editable there. Signature box reads "Authorized signatory & seal" |
+| **Checklist of every quoted kit** | ✅ | Page 2 is now the kit checklist (Sr. No., Item Description, Kit Contents, ✓) for each kit on the quotation: compulsory items plus the add-ons ticked for the school; then other quoted lines and the support services |
+| **Total** | ✅ | A **Total** row under the price table (MRP and price of all lines added; support services are complimentary) |
+| Kit composition lists of the Word format (Academic / Common / Resource kit, Admin support…) | ⏸ | Not printed: they describe the old kits; the One Box checklist pages show the real contents |

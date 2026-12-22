@@ -5,6 +5,12 @@ wonder-learning-crm.vercel.app automatically). Newest first. **Add an entry with
 commit id, what changed in plain words, and the requirement it answers (R… in `REQUIREMENTS.md`).
 `git log --oneline` shows the full list.
 
+## 22 Dec 2026
+
+- `pending` **Quotation format.** Terms, payment schedule (50/25/25) and notes from the owner's Quotation_Format.docx;
+  page 2 is the checklist of every quoted kit (with ticked add-ons), then support services; a Total row under the
+  price table; "Authorized signatory & seal". (R72)
+
 ## 21 Dec 2026
 
 - `539762a` **Quotation MRP with add-ons.** Ticking optional items now raises the MRP as well as the price; a price above

@@ -7,6 +7,7 @@ import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } f
 import type { Style } from "@react-pdf/types";
 import { FOOTER_JPG, HEADER_JPG } from "./brand-images";
 import { RUPEE_FONT } from "./rupee-font";
+import { KitPage } from "../products/checklist-pdf";
 
 Font.register({ family: "Rupee", src: RUPEE_FONT });
 import type { KitSection, QuotationContent } from "./content";
@@ -266,6 +267,19 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
               ))}
             </View>
           ))}
+          {/* R72: total quote price (per student, all lines together; services are complimentary). */}
+          {d.items.length ? (
+            <View style={[s.tr, { backgroundColor: "#F3EAF8", borderBottomColor: PURPLE }]} wrap={false}>
+              <Text style={s.cNo} />
+              <Text style={[s.cDesc, s.bold]}>Total</Text>
+              <Text style={[s.cMrp, s.bold]}>
+                <Money n={Math.round(d.items.reduce((t, it) => t + it.mrp, 0) * 100) / 100} />
+              </Text>
+              <Text style={[s.cPrice, s.bold, { color: PURPLE }]}>
+                <Money n={Math.round(d.items.reduce((t, it) => t + it.price, 0) * 100) / 100} />
+              </Text>
+            </View>
+          ) : null}
           {d.services?.length ? (
             <View style={[s.tr, s.trHead]} wrap={false}>
               <Text style={s.cNo} />
@@ -293,40 +307,35 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
             ))}
           </View>
           <View style={s.termsRight}>
-            <Text style={s.boxTitle}>Signature</Text>
+            <Text style={s.boxTitle}>Authorized signatory &amp; seal</Text>
           </View>
         </View>
         <FooterBand lines={c.footerLines} />
       </Page>
 
-      {/* Page 2 — only what is quoted (R49), else the Settings text */}
-      {d.kits?.length || d.others?.length || d.services?.length ? (
-        kitPages(d.kits ?? [], d.others ?? [], (d.services ?? []).map((x) => x.name)).map((pg, i) => (
+      {/* Page 2 — R72: the checklist of every quoted kit (compulsory items + ticked add-ons), then other quoted
+          lines and the support services; the Settings text only when nothing is quoted. */}
+      {(d.kits ?? []).map((k, i) => (
+        <KitPage key={`k${i}`} kit={k} ticks />
+      ))}
+      {d.others?.length || d.services?.length ? (
+        kitPages([], d.others ?? [], (d.services ?? []).map((x) => x.name)).map((pg, i) => (
           <Page key={i} size="LETTER" style={s.pagePlain}>
             <Header title={"KIT COMPONENTS\n&\nSERVICES"} align="center" />
             <View style={{ marginTop: 12 }}>
-              {pg.map((b, j) =>
-                b.kind === "kit" ? (
-                  <View key={j} wrap={false}>
-                    <Text style={[s.kitBar, { backgroundColor: b.color ?? PURPLE }, { marginHorizontal: 69 }]}>{b.name}</Text>
-                    <View style={[s.kitCols, { marginTop: 0 }]}>
-                      <KitColumn sections={b.left} compact />
-                      <KitColumn sections={b.right} right compact />
-                    </View>
-                  </View>
-                ) : (
-                  <View key={j} style={[s.kitCols, { marginTop: 8 }]} wrap={false}>
-                    <KitColumn
-                      sections={[{ title: b.kind === "services" ? "Support & Services" : d.kits?.length ? "Also quoted" : "Quoted items", items: b.items }]}
-                      compact
-                    />
-                  </View>
-                ),
-              )}
+              {pg.map((b, j) => (
+                <View key={j} style={[s.kitCols, { marginTop: 8 }]} wrap={false}>
+                  <KitColumn
+                    sections={[{ title: b.kind === "services" ? "Support & Services" : d.kits?.length ? "Also quoted" : "Quoted items", items: b.kind === "kit" ? [] : b.items }]}
+                    compact
+                  />
+                </View>
+              ))}
             </View>
           </Page>
         ))
-      ) : (
+      ) : null}
+      {!d.kits?.length && !d.others?.length && !d.services?.length ? (
         <Page size="LETTER" style={s.pagePlain}>
           <Header title={"KIT COMPONENTS\n&\nSERVICES"} align="center" />
           <View style={s.kitCols}>
@@ -334,7 +343,7 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
             <KitColumn sections={c.kitRight} right />
           </View>
         </Page>
-      )}
+      ) : null}
 
       {/* Page 3 — terms & payment schedule */}
       <Page size="LETTER" style={s.page}>

@@ -105,6 +105,10 @@ visit in the company for Today / 7 / 30 days.
 - **Quotation page 2** (R49) lists **only what is quoted**: each quoted kit with its groups and items (removed items
   left out, added items under "Added for this school"), two kits per page, then the other quoted lines under
   "Also quoted". The Settings → Quotation page 2 text prints only when a quotation has no lines.
+- **Quotation PDF (R72):** page 1 price table ends with **Total** (all lines' MRP and price added; services are
+  complimentary); page 2 is the kit checklist of every quoted kit (compulsory + ticked add-ons), then other lines and
+  support services; page 3 terms / payment schedule (50% CDC with PO, 25% PDC at delivery, 25% PDC within 45 days) /
+  notes from Settings → Quotation (default = Quotation_Format.docx).
 - Quotation lines: products from the list; **MRP fixed, selling price editable down to rock bottom** (R68),
   no discount column, GST % per line; validity days (default from Settings → Quotation). After the
   validity date it shows **Expired**, and a follow-up is booked the day before.
