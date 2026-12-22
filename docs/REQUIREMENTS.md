@@ -928,3 +928,13 @@ present."
 | **Checklist of every quoted kit** | ✅ | Page 2 is now the kit checklist (Sr. No., Item Description, Kit Contents, ✓) for each kit on the quotation: compulsory items plus the add-ons ticked for the school; then other quoted lines and the support services |
 | **Total** | ✅ | A **Total** row under the price table (MRP and price of all lines added; support services are complimentary) |
 | Kit composition lists of the Word format (Academic / Common / Resource kit, Admin support…) | ⏸ | Not printed: they describe the old kits; the One Box checklist pages show the real contents |
+
+## R73. Number of kits on the quotation (22 Dec)
+
+"Add kit quantity" (so the quotation's Total is the real order value: kits × price).
+
+| Change | Status | Notes |
+|---|---|---|
+| **No. of kits per quotation line** | ✅ | Optional; filled from the deal's quantity when more than 1; on every line or on none. The editor shows "Total quote value (kits × price): 70 kits · ₹…" |
+| **PDF: Kits and Amount columns** | ✅ | When given: No. / Description / MRP / Price / kit / Kits / Amount, and **Total quote value** (kits and ₹). Without kits: the R72 Total of the prices |
+| **Quotation card and PO template** | ✅ | Card shows "Quote value ₹… (N kits)"; the PO template's quantities start from the quotation's kits |

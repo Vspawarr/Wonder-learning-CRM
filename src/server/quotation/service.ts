@@ -132,12 +132,14 @@ const itemRows = (items: z.infer<typeof quotationInput>["items"]) =>
     mrp: it.mrp,
     price: r2(it.price + it.transport),
     transport: it.transport,
+    qty: it.qty,
     kit: it.kit ?? Prisma.DbNull,
     sortOrder: i,
   }));
 /** A stored row back in the editor's terms (price before transport). */
-const editRow = (i: { productId: string | null; description: string; mrp: Prisma.Decimal; price: Prisma.Decimal; transport: Prisma.Decimal; kit: Prisma.JsonValue }) => ({
+const editRow = (i: { productId: string | null; description: string; mrp: Prisma.Decimal; price: Prisma.Decimal; transport: Prisma.Decimal; kit: Prisma.JsonValue; qty: number | null }) => ({
   productId: i.productId,
+  qty: i.qty,
   description: i.description,
   mrp: Number(i.mrp),
   price: r2(Number(i.price) - Number(i.transport)),
@@ -173,10 +175,18 @@ export const quotationInput = z.object({
           .transform((v) => (v == null || (typeof v === "string" && v.trim() === "") ? 0 : Number(String(v).replace(/,/g, "").trim())))
           .refine((n) => Number.isFinite(n) && n >= 0 && n < 1e6, "Enter a valid transport amount."),
         kit: kitCustomInput,
+        /** R73: number of kits (students). Blank = not given. */
+        qty: z
+          .union([z.number(), z.string()])
+          .nullish()
+          .transform((v) => (v == null || (typeof v === "string" && v.trim() === "") ? null : Number(String(v).replace(/,/g, "").trim())))
+          .refine((n) => n === null || (Number.isInteger(n) && n >= 1 && n <= 100000), "Enter the number of kits as a whole number."),
       }),
     )
     .min(1, "Add at least one product.")
-    .max(50),
+    .max(50)
+    // R73: kits for every line or for none, so the total (kits × price) adds up.
+    .refine((items) => items.every((i) => i.qty !== null) || items.every((i) => i.qty === null), "Enter the number of kits on every line (or leave it blank on all)."),
   /** R68: ids of the support services ticked for this school. */
   services: z.array(z.string().min(1).max(40)).max(50).default([]),
 });
@@ -305,6 +315,8 @@ export async function quotationDefaults(user: SessionUser, parentRef: string | Q
         price: i.product.price == null ? "" : String(Number(i.product.price)),
         transport: "",
         kit: null as KitCustom | null,
+        // The deal's quantity, when more than one was entered there.
+        qty: i.qty > 1 ? String(i.qty) : "",
       })),
   };
 }
@@ -320,7 +332,7 @@ export async function quotationForEdit(user: SessionUser, id: string) {
     address: q.address ?? "",
     items: q.items.map((i) => {
       const r = editRow(i);
-      return { ...r, mrp: String(r.mrp), price: String(r.price), transport: r.transport ? String(r.transport) : "" };
+      return { ...r, mrp: String(r.mrp), price: String(r.price), transport: r.transport ? String(r.transport) : "", qty: r.qty ? String(r.qty) : "" };
     }),
     services: quotedServices(q.services).map((x) => x.productId),
   };
@@ -557,7 +569,7 @@ async function pdfData(q: Awaited<ReturnType<typeof loadQuotation>>, content: Aw
             ...added.map((a) => ({ name: `+ ${a.name}`, mrp: Number(a.mrp || 0), price: Number(a.sp || 0) })),
           ]
         : undefined;
-      return { description: i.description, mrp, price, parts };
+      return { description: i.description, mrp, price, parts, qty: i.qty };
     }),
     services: quotedServices(q.services).map((x) => ({ name: x.name, mrp: x.mrp })),
     content,

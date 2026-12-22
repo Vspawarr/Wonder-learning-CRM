@@ -51,6 +51,8 @@ type Line = {
   /** Hidden transport per kit for the school's location; added into the price, never printed. */
   transport: string;
   kit: KitCustom | null;
+  /** R73: number of kits (students); blank = not given. */
+  qty: string;
 };
 type Draft = {
   date: string;
@@ -151,6 +153,11 @@ export function QuotationsPanel({
                         {n} <b>{inrExact(q.itemPrices[i])}</b>/kit
                       </span>
                     ))}
+                    {q.quoteValue ? (
+                      <>
+                        {" · "}Quote value <b>{inrExact(q.quoteValue)}</b> ({q.itemQty.reduce((t: number, n) => t + (n ?? 0), 0)} kits)
+                      </>
+                    ) : null}
                     {q.poValue ? (
                       <>
                         {" · "}PO value <b>{inrExact(q.poValue)}</b>
@@ -364,17 +371,18 @@ function QuotationEditor({
 
       <h3 className="mt-2">Products</h3>
       <div className="mt-2 flex flex-col gap-2">
-        <div className="small hidden grid-cols-[28px_minmax(0,1fr)_120px_120px_70px] gap-2 px-1 font-semibold text-ink3 min-[701px]:grid">
+        <div className="small hidden grid-cols-[28px_minmax(0,1fr)_110px_110px_84px_70px] gap-2 px-1 font-semibold text-ink3 min-[701px]:grid">
           <span>No.</span>
           <span>Description</span>
           <span>MRP (₹, fixed)</span>
           <span>Selling price (₹)</span>
+          <span>No. of kits</span>
           <span />
         </div>
         {d.items.map((it, i) => (
           <div
             key={i}
-            className="grid grid-cols-2 gap-2 rounded-lg border border-line p-2 min-[701px]:grid-cols-[28px_minmax(0,1fr)_120px_120px_70px] min-[701px]:items-center min-[701px]:border-0 min-[701px]:p-0 min-[701px]:px-1"
+            className="grid grid-cols-2 gap-2 rounded-lg border border-line p-2 min-[701px]:grid-cols-[28px_minmax(0,1fr)_110px_110px_84px_70px] min-[701px]:items-center min-[701px]:border-0 min-[701px]:p-0 min-[701px]:px-1"
           >
             <span className="small faint col-span-2 min-[701px]:col-span-1">{i + 1}</span>
             <input
@@ -405,8 +413,16 @@ function QuotationEditor({
               value={it.price}
               onChange={(e) => setItem(i, { price: e.target.value })}
             />
+            <input
+              className="in text-right"
+              aria-label={`No. of kits, line ${i + 1}`}
+              inputMode="numeric"
+              placeholder="Kits"
+              value={it.qty}
+              onChange={(e) => setItem(i, { qty: e.target.value.replace(/[^0-9]/g, "") })}
+            />
             <button
-              className="btn ghost sm col-span-2 justify-center min-[701px]:col-span-1"
+              className="btn ghost sm justify-center"
               aria-label={`Remove line ${i + 1}`}
               onClick={() => setD({ ...d, items: d.items.filter((_, j) => j !== i) })}
             >
@@ -427,6 +443,7 @@ function QuotationEditor({
         ))}
         {!d.items.length ? <div className="small muted">No products yet. Add one below.</div> : null}
       </div>
+      <QuoteTotal items={d.items} />
       <div className="mt-3 flex gap-2">
         <select className="sel" aria-label="Add a product" value={add} onChange={(e) => setAdd(e.target.value)}>
           <Options list={addable.map((p) => [p.id, p.name] as const)} blank="Choose a product to add…" />
@@ -442,7 +459,7 @@ function QuotationEditor({
               // Prefill from the price list (Settings → Products); both stay editable.
               items: [
                 ...d.items,
-                { productId: p.id, description: p.name, mrp: start.mrp == null ? "" : String(start.mrp), price: start.sp == null ? "" : String(start.sp), transport: "", kit: null },
+                { productId: p.id, description: p.name, mrp: start.mrp == null ? "" : String(start.mrp), price: start.sp == null ? "" : String(start.sp), transport: "", kit: null, qty: "" },
               ],
             });
             setAdd("");
@@ -492,6 +509,29 @@ function QuotationEditor({
 }
 
 const rs = (n: number) => `₹${(Math.round(n * 100) / 100).toLocaleString("en-IN")}`;
+/** R73: the quotation's total as the school will see it: kits × (price + transport), or the prices added. */
+function QuoteTotal({ items }: { items: Line[] }) {
+  if (!items.length) return null;
+  const each = items.map((it) => Number(it.price || 0) + Number(it.transport || 0));
+  const qty = items.map((it) => Number(it.qty || 0));
+  const all = qty.every((n) => n > 0);
+  const some = qty.some((n) => n > 0);
+  return (
+    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surf2 px-3 py-2">
+      <span className="small muted">
+        {all ? "Total quote value (kits × price)" : some ? "Enter the number of kits on every line to get the total quote value" : "Total of the prices per kit (enter No. of kits for the order value)"}
+      </span>
+      <b>
+        {all
+          ? `${qty.reduce((a, b) => a + b, 0)} kits · ${rs(each.reduce((t, p, i) => t + p * qty[i], 0))}`
+          : some
+            ? ""
+            : rs(each.reduce((a, b) => a + b, 0))}
+      </b>
+    </div>
+  );
+}
+
 /** R71: the price the school sees (with the hidden transport) may not be more than the MRP. */
 const aboveMrp = (it: Line) => {
   const shown = Number(it.price) + Number(it.transport || 0);
@@ -543,7 +583,7 @@ function LineExtras({
   const low = belowFloor(line, floor);
 
   return (
-    <div className="col-span-2 flex flex-col gap-2 min-[701px]:col-span-5 min-[701px]:mb-1 min-[701px]:pl-[36px]">
+    <div className="col-span-2 flex flex-col gap-2 min-[701px]:col-span-6 min-[701px]:mb-1 min-[701px]:pl-[36px]">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <label className="small flex items-center gap-2 text-ink3" htmlFor={`q-tr-${n}`}>
           Transport / kit (hidden)
@@ -928,7 +968,8 @@ export function PoTemplateModal({ q, target, me, onClose }: { q: Q; target: Quot
   const d0 = q.poDetails;
   const [setup, setSetup] = useState<{ customise: string[]; shippingTerms: string } | null>(null);
   const [v, setV] = useState(() => ({
-    kits: q.itemNames.map((_, i) => (d0?.kits?.[i] ? String(d0.kits[i]) : "")),
+    // R73: the PO template starts from the quotation's number of kits.
+    kits: q.itemNames.map((_, i) => (d0?.kits?.[i] ? String(d0.kits[i]) : q.itemQty[i] ? String(q.itemQty[i]) : "")),
     requisitioner: d0?.requisitioner ?? "",
     deliveryDate: d0?.deliveryDate ?? "",
     shipVia: d0?.shipVia ?? "",

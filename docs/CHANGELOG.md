@@ -7,6 +7,10 @@ commit id, what changed in plain words, and the requirement it answers (R… in 
 
 ## 22 Dec 2026
 
+- `pending` **Number of kits on quotations.** Each line can have its No. of kits; the PDF adds Kits and Amount
+  columns and the Total quote value (kits × price); the card shows the quote value; the PO template starts from these
+  kits. (R73)
+
 - `bd2f65d` **Quotation format.** Terms, payment schedule (50/25/25) and notes from the owner's Quotation_Format.docx;
   page 2 is the checklist of every quoted kit (with ticked add-ons), then support services; a Total row under the
   price table; "Authorized signatory & seal". (R72)

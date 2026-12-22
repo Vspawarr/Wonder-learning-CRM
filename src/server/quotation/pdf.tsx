@@ -22,7 +22,8 @@ export type QuotationPdfData = {
   preparedBy: string;
   preparedByMobile: string | null;
   /** parts (R71): a kit with add-ons, broken down into the kit and each add-on (MRP and price), printed under the line. */
-  items: { description: string; mrp: number; price: number; parts?: { name: string; mrp: number; price: number }[] }[];
+  /** qty (R73): number of kits; the total is kits × price when given. */
+  items: { description: string; mrp: number; price: number; qty?: number | null; parts?: { name: string; mrp: number; price: number }[] }[];
   content: QuotationContent;
   /** R49: the kits this quotation quotes, as changed for the school (removed items left out). */
   kits?: { name: string; color: string | null; contents: KitSection[] }[];
@@ -124,6 +125,8 @@ export function FooterBand({ lines }: { lines: string[] }) {
   );
 }
 
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 /** ₹ in the rupee font, digits in Helvetica, e.g. ₹3700.00 (same digits as the original format). */
 export function Money({ n }: { n: number }) {
   return (
@@ -201,6 +204,11 @@ export function kitPages(kits: NonNullable<QuotationPdfData["kits"]>, others: st
 
 export function QuotationDocument({ d }: { d: QuotationPdfData }) {
   const c = d.content;
+  // R73: with the number of kits, the table adds Kits and Amount columns (same overall width).
+  const hasQty = d.items.some((it) => it.qty);
+  const col = hasQty
+    ? { no: { width: 30, paddingLeft: 6 }, desc: { width: 166, paddingRight: 6 }, mrp: { width: 68 }, price: { width: 68 }, qty: { width: 40 }, amt: { width: 102 } }
+    : { no: s.cNo, desc: s.cDesc, mrp: s.cMrp, price: s.cPrice, qty: {}, amt: {} };
   return (
     <Document title={`Quotation ${d.number}`} author="Wonder Learning India Pvt. Ltd." creator="Wonder Learning CRM">
       {/* Page 1 — quotation */}
@@ -236,62 +244,81 @@ export function QuotationDocument({ d }: { d: QuotationPdfData }) {
 
         <View style={s.table}>
           <View style={[s.tr, s.trHead]} fixed>
-            <Text style={[s.cNo, s.bold]}>No.</Text>
-            <Text style={[s.cDesc, s.bold]}>Description</Text>
-            <Text style={[s.cMrp, s.bold]}>MRP</Text>
-            <Text style={[s.cPrice, s.bold]}>Price</Text>
+            <Text style={[col.no, s.bold]}>No.</Text>
+            <Text style={[col.desc, s.bold]}>Description</Text>
+            <Text style={[col.mrp, s.bold]}>MRP</Text>
+            <Text style={[col.price, s.bold]}>Price{hasQty ? " / kit" : ""}</Text>
+            {hasQty ? <Text style={[col.qty, s.bold]}>Kits</Text> : null}
+            {hasQty ? <Text style={[col.amt, s.bold]}>Amount</Text> : null}
           </View>
           {d.items.map((it, i) => (
             <View key={i} style={[{ borderBottomWidth: 0.6, borderBottomColor: "#DDDDDD" }, i % 2 ? s.trAlt : {}]} wrap={false}>
               <View style={{ flexDirection: "row", minHeight: 27.5, alignItems: "center" }}>
-                <Text style={s.cNo}>{i + 1}</Text>
-                <Text style={s.cDesc}>{it.description}</Text>
-                <Text style={s.cMrp}>
+                <Text style={col.no}>{i + 1}</Text>
+                <Text style={col.desc}>{it.description}</Text>
+                <Text style={col.mrp}>
                   <Money n={it.mrp} />
                 </Text>
-                <Text style={s.cPrice}>
+                <Text style={col.price}>
                   <Money n={it.price} />
                 </Text>
+                {hasQty ? <Text style={col.qty}>{it.qty ?? ""}</Text> : null}
+                {hasQty ? <Text style={col.amt}>{it.qty ? <Money n={r2(it.qty * it.price)} /> : ""}</Text> : null}
               </View>
               {it.parts?.map((pt, j) => (
                 <View key={j} style={{ flexDirection: "row", fontSize: 8.6, color: "#555555", marginBottom: j === it.parts!.length - 1 ? 6 : 1.5 }}>
-                  <Text style={s.cNo} />
-                  <Text style={[s.cDesc, { paddingLeft: 8 }]}>{pt.name}</Text>
-                  <Text style={s.cMrp}>
+                  <Text style={col.no} />
+                  <Text style={[col.desc, { paddingLeft: 8 }]}>{pt.name}</Text>
+                  <Text style={col.mrp}>
                     <Money n={pt.mrp} />
                   </Text>
-                  <Text style={s.cPrice}>
+                  <Text style={col.price}>
                     <Money n={pt.price} />
                   </Text>
                 </View>
               ))}
             </View>
           ))}
-          {/* R72: total quote price (per student, all lines together; services are complimentary). */}
+          {/* R72 / R73: total quote price: kits × price when the number of kits is given, else the lines' prices added. */}
           {d.items.length ? (
             <View style={[s.tr, { backgroundColor: "#F3EAF8", borderBottomColor: PURPLE }]} wrap={false}>
-              <Text style={s.cNo} />
-              <Text style={[s.cDesc, s.bold]}>Total</Text>
-              <Text style={[s.cMrp, s.bold]}>
-                <Money n={Math.round(d.items.reduce((t, it) => t + it.mrp, 0) * 100) / 100} />
-              </Text>
-              <Text style={[s.cPrice, s.bold, { color: PURPLE }]}>
-                <Money n={Math.round(d.items.reduce((t, it) => t + it.price, 0) * 100) / 100} />
-              </Text>
+              <Text style={col.no} />
+              <Text style={[col.desc, s.bold]}>{hasQty ? "Total quote value" : "Total"}</Text>
+              {hasQty ? (
+                <>
+                  <Text style={col.mrp} />
+                  <Text style={col.price} />
+                  <Text style={[col.qty, s.bold]}>{d.items.reduce((t, it) => t + (it.qty ?? 0), 0)}</Text>
+                  <Text style={[col.amt, s.bold, { color: PURPLE }]}>
+                    <Money n={r2(d.items.reduce((t, it) => t + (it.qty ?? 0) * it.price, 0))} />
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text style={[col.mrp, s.bold]}>
+                    <Money n={r2(d.items.reduce((t, it) => t + it.mrp, 0))} />
+                  </Text>
+                  <Text style={[col.price, s.bold, { color: PURPLE }]}>
+                    <Money n={r2(d.items.reduce((t, it) => t + it.price, 0))} />
+                  </Text>
+                </>
+              )}
             </View>
           ) : null}
           {d.services?.length ? (
             <View style={[s.tr, s.trHead]} wrap={false}>
-              <Text style={s.cNo} />
-              <Text style={[s.cDesc, s.bold, { width: 417 }]}>Support &amp; Services (complimentary)</Text>
+              <Text style={col.no} />
+              <Text style={[s.bold, { width: 417 }]}>Support &amp; Services (complimentary)</Text>
             </View>
           ) : null}
           {(d.services ?? []).map((sv, i) => (
             <View key={`s${i}`} style={(d.items.length + i) % 2 ? [s.tr, s.trAlt] : s.tr} wrap={false}>
-              <Text style={s.cNo}>{d.items.length + i + 1}</Text>
-              <Text style={s.cDesc}>{sv.name}</Text>
-              <Text style={s.cMrp}>{sv.mrp ? <Money n={sv.mrp} /> : "—"}</Text>
-              <Text style={s.cPrice}>Nil</Text>
+              <Text style={col.no}>{d.items.length + i + 1}</Text>
+              <Text style={col.desc}>{sv.name}</Text>
+              <Text style={col.mrp}>{sv.mrp ? <Money n={sv.mrp} /> : "—"}</Text>
+              <Text style={col.price}>Nil</Text>
+              {hasQty ? <Text style={col.qty} /> : null}
+              {hasQty ? <Text style={col.amt}>Nil</Text> : null}
             </View>
           ))}
         </View>

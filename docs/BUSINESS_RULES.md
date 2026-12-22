@@ -106,7 +106,8 @@ visit in the company for Today / 7 / 30 days.
   left out, added items under "Added for this school"), two kits per page, then the other quoted lines under
   "Also quoted". The Settings → Quotation page 2 text prints only when a quotation has no lines.
 - **Quotation PDF (R72):** page 1 price table ends with **Total** (all lines' MRP and price added; services are
-  complimentary); page 2 is the kit checklist of every quoted kit (compulsory + ticked add-ons), then other lines and
+  complimentary; R73: with No. of kits on every line, Kits and Amount columns and **Total quote value** = Σ kits ×
+  price incl. hidden transport, the PO template's quantities start from them); page 2 is the kit checklist of every quoted kit (compulsory + ticked add-ons), then other lines and
   support services; page 3 terms / payment schedule (50% CDC with PO, 25% PDC at delivery, 25% PDC within 45 days) /
   notes from Settings → Quotation (default = Quotation_Format.docx).
 - Quotation lines: products from the list; **MRP fixed, selling price editable down to rock bottom** (R68),

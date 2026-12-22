@@ -616,7 +616,7 @@ export async function clientsList(user: SessionUser, f: { q?: string; status?: s
 const quoteInclude = {
   _count: { select: { items: true, salesOrders: true } },
   preparedBy: { select: { name: true } },
-  items: { select: { description: true, price: true }, orderBy: { sortOrder: "asc" } },
+  items: { select: { description: true, price: true, qty: true }, orderBy: { sortOrder: "asc" } },
   schoolPoFile: { select: { fileName: true } },
 } as const;
 
@@ -635,6 +635,10 @@ function quoteSummary(q: Prisma.QuotationGetPayload<{ include: typeof quoteInclu
     itemNames: q.items.map((i) => i.description),
     /** Price per kit of each line (as the school sees it). */
     itemPrices: q.items.map((i) => Number(i.price)),
+    /** R73: kits quoted per line (null when not given). */
+    itemQty: q.items.map((i) => i.qty),
+    /** R73: the quotation's total, kits × price, when the number of kits is given on every line. */
+    quoteValue: q.items.length && q.items.every((i) => i.qty) ? Math.round(q.items.reduce((t, i) => t + (i.qty ?? 0) * Number(i.price), 0) * 100) / 100 : null,
     /** PO value from the PO template's kits × price (null until kits are entered). */
     poValue: ((k) => (k.some((n) => n) ? Math.round(q.items.reduce((t, it, i) => t + (k[i] ?? 0) * Number(it.price), 0) * 100) / 100 : null))(
       ((q.poDetails ?? {}) as { kits?: (number | null)[] }).kits ?? [],

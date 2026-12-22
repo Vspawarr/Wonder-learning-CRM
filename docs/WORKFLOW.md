@@ -138,6 +138,8 @@ same buttons everywhere.
    - **Selling price (₹)** per kit: starts at the Admin's price; you can lower or raise it, but **not below the
      rock-bottom price** shown under the line ("Rock bottom ₹…", red when below). Rock bottom is for staff only:
      it is never printed or shown to the school.
+   - **No. of kits** (optional, on every line or none): the PDF then shows Kits and Amount, and the **Total quote
+     value** (kits × price); the quotation card shows "Quote value"; the PO template starts from these kits.
    - **Transport / kit (hidden)**: transport for this school's location, per kit. It is **added into the price**
      and **never printed** anywhere: the school only sees the total ("School sees ₹2,934 per kit"). Put it on
      whichever line(s) you choose.
